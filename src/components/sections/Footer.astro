@@ -1,15 +1,18 @@
 ---
-const { year = new Date().getFullYear() } = Astro.props
+interface Props {
+  linkHref?: string
+  linkLabel?: string
+}
+
+const { linkHref = '#top', linkLabel = 'Back to top ↑' } = Astro.props
+
+const year = new Date().getFullYear()
 ---
 
-<footer class="flex justify-between pt-6 pb-8 text-tiny text-soft">
+<footer class="flex justify-between gap-4 pt-6 pb-8 text-tiny text-soft">
 	<span>© 2021—{year} Alif Haider</span>
 
-	<a
-		class="link"
-		href="#top"
-		aria-label="Back to top"
-	>
-		↑
+	<a class="link" href={linkHref}>
+		{linkLabel}
 	</a>
 </footer>
