@@ -7,8 +7,9 @@ import { defineConfig } from 'astro/config'
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://alifhaider.vercel.app',
+  site: 'https://alifhaider.com',
   integrations: [mdx(), sitemap()],
+  prefetch: true,
   vite: {
     plugins: [tailwindcss()],
   },
