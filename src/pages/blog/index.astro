@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content'
+import Footer from '../../components/sections/Footer.astro'
 import ThemeToggle from '../../components/ThemeToggle.astro'
 import Layout from '../../layouts/Layout.astro'
 import { blogPageTransition } from '../../lib/transitions'
@@ -35,15 +36,8 @@ const padNumber = (num: number) => String(num).padStart(2, '0')
       <a class="font-serif text-2xl tracking-tight" href="/" transition:name="site-title">
         {SITE_TITLE}
       </a>
-      <div class="flex items-center gap-5.5 max-sm:gap-3">
-        <a
-          class="link link-hover text-xs text-muted"
-          href="/"
-        >
-          Home
-        </a>
-        <ThemeToggle />
-      </div>
+
+      <ThemeToggle />
     </header>
 
     <!-- Hero Section -->
@@ -52,7 +46,7 @@ const padNumber = (num: number) => String(num).padStart(2, '0')
         <p class="mb-3 text-tiny uppercase tracking-widest text-soft">
           Notes / field journal
         </p>
-        <h1 class="max-w-170 font-serif sm:text-[clamp(48px,7vw,76px)] font-normal leading-[0.96] tracking-[-0.055em] text-5xl">
+        <h1 class="max-w-170 font-serif sm:text-[clamp(48px,7vw,76px)] font-normal leading-[0.96] tracking-tighter text-5xl">
           Things I learn while building software.
         </h1>
       </div>
@@ -78,6 +72,7 @@ const padNumber = (num: number) => String(num).padStart(2, '0')
         <a
           class="block border-t border-line py-7 transition-[padding-left] duration-200 motion-reduce:transition-none hover:pl-3 max-[760px]:hover:pl-0"
           href={`/blog/${post.id}/`}
+          data-astro-prefetch
         >
           <!-- Meta row: index + date -->
           <div class="flex justify-between gap-4 text-[10px] text-soft">
@@ -117,11 +112,6 @@ const padNumber = (num: number) => String(num).padStart(2, '0')
     </section>
 
     <!-- Footer -->
-    <footer class="flex justify-between pt-5.5 pb-7.5 text-tiny text-soft">
-      <span>© 2026 {SITE_TITLE}</span>
-      <a class="link link-hover" href="/">
-        Back to portfolio ↑
-      </a>
-    </footer>
+    <Footer linkHref="/" linkLabel="Back to portfolio ↑" />
   </main>
 </Layout>
