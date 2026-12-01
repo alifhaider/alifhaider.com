@@ -34,9 +34,8 @@ Formatting runs Biome first (import sorting and lint autofixes) and then Prettie
 1. `bun run format:check` — Prettier and Biome must be clean.
 2. `bun run check` — `astro check` must report no errors.
 3. `bun run build` — the site must build.
-4. On `main` only, the built output is deployed to Vercel with the Vercel CLI.
 
-Add these repository secrets before the deploy job can run: `VERCEL_TOKEN`, `VERCEL_ORG_ID`, and `VERCEL_PROJECT_ID` (grab the IDs with `bunx vercel link` locally, or from the Vercel project settings). If Vercel's own Git integration is still enabled for this repo, disable it in the Vercel dashboard so deployments do not run twice.
+Deployment is handled by Vercel's Git integration, so the workflow holds no Vercel credentials and does not deploy.
 
 ## Structure
 
