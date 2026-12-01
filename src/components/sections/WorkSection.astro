@@ -47,20 +47,17 @@ const projects = [
 ---
 
 <section id="work" aria-label="Work section">
-	<div class="pt-16">
-		<div
-			class="section-heading"
-		>
-			<h2 class="text-sm font-semibold tracking-[0.01em]">Things I've built</h2>
+  <div class="pt-16">
+    <div class="section-heading">
+      <h2 class="text-sm font-semibold tracking-[0.01em]">Things I've built</h2>
 
-			<span class="text-xs text-soft">2024—2026</span>
-		</div>
+      <span class="text-xs text-soft">2024—2026</span>
+    </div>
 
-
-		<div class="border-b border-line">
-			{projects.map((project) => (
-				<ProjectRow project={project} />
-			))}
-		</div>
-	</div>
+    <div class="border-b border-line">
+      {projects.map((project) => (
+        <ProjectRow project={project} />
+      ))}
+    </div>
+  </div>
 </section>

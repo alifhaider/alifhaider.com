@@ -25,107 +25,73 @@ const NAV_LINKS = [
 ---
 
 <Layout>
-	<main
-		class="mx-auto grid max-w-295 grid-cols-[230px_minmax(0,1fr)] gap-18 px-7 max-md:block max-md:max-w-175 max-md:px-4 max-sm:px-3"
-	>
-		<aside
-			class="sticky top-0 flex h-screen flex-col py-8 pb-7 max-md:static max-md:grid max-md:h-auto max-md:grid-cols-[1fr_auto] max-md:gap-5 max-md:border-b max-md:border-line max-md:py-6 max-md:pb-4 max-sm:grid-cols-1"
-		>
-			<div>
-				<a
-					class="link inline-block font-serif text-3xl tracking-tight"
-					href="/"
-					transition:name="site-title"
-				>
-					Alif Haider
-				</a>
+  <main class="mx-auto grid max-w-295 grid-cols-[230px_minmax(0,1fr)] gap-18 px-7 max-md:block max-md:max-w-175 max-md:px-4 max-sm:px-3">
+    <aside class="sticky top-0 flex h-screen flex-col py-8 pb-7 max-md:static max-md:grid max-md:h-auto max-md:grid-cols-[1fr_auto] max-md:gap-5 max-md:border-b max-md:border-line max-md:py-6 max-md:pb-4 max-sm:grid-cols-1">
+      <div>
+        <a class="link inline-block font-serif text-3xl tracking-tight" href="/" transition:name="site-title">
+          Alif Haider
+        </a>
 
-				<p
-					class="mt-1 text-sm font-medium text-muted max-sm:mt-1"
-				>
-					Software Engineer<br>
-					<span class="text-xs font-normal mr-1">based in</span>
-					Bangladesh.
-				</p>
-			</div>
+        <p class="mt-1 text-sm font-medium text-muted max-sm:mt-1">
+          Software Engineer
+          <br />
+          <span class="text-xs font-normal mr-1">based in</span>
+          Bangladesh.
+        </p>
+      </div>
 
-			<p
-				class="mt-16 pr-3.5 max-md:hidden text-sm leading-relaxed text-muted"
-			>
-				I build web applications with JavaScript and TypeScript, from the
-				interface to the backend.
-			</p>
+      <p class="mt-16 pr-3.5 max-md:hidden text-sm leading-relaxed text-muted">
+        I build web applications with JavaScript and TypeScript, from the interface to the backend.
+      </p>
 
-			<nav
-				class="mt-9 grid gap-2.5 text-sm max-md:col-span-2 max-md:mt-2.5 max-md:flex max-md:gap-5 max-sm:order-2 max-sm:mt-1"
-				aria-label="Primary navigation"
-			>
-				{NAV_LINKS.map(({ label, href, current }) => (
-					<a
-						class="link w-fit"
-						href={href}
-						data-astro-prefetch
-						aria-current={current ? 'page' : undefined}
-					>
-						{label}
-					</a>
-				))}
-			</nav>
+      <nav
+        class="mt-9 grid gap-2.5 text-sm max-md:col-span-2 max-md:mt-2.5 max-md:flex max-md:gap-5 max-sm:order-2 max-sm:mt-1"
+        aria-label="Primary navigation">
+        {NAV_LINKS.map(({ label, href, current }) => (
+          <a class="link w-fit" href={href} data-astro-prefetch aria-current={current ? 'page' : undefined}>
+            {label}
+          </a>
+        ))}
+      </nav>
 
-			<div
-				class="mt-auto max-md:col-span-2 max-md:m-0 max-md:flex max-md:items-center max-md:justify-between max-md:gap-5 max-sm:order-3"
-			>
-				<div
-					class="flex max-w-52 flex-wrap gap-x-3.5 gap-y-2 max-md:max-w-none max-sm:gap-x-3 max-sm:gap-y-1.5"
-				>
-					{SOCIAL_LINKS.map(({ label, href }) => (
-						<a
-							class="link text-xs text-muted"
-							href={href}
-							target="_blank"
-							rel="noreferrer"
-						>
-							{label}
-						</a>
-					))}
-				</div>
+      <div class="mt-auto max-md:col-span-2 max-md:m-0 max-md:flex max-md:items-center max-md:justify-between max-md:gap-5 max-sm:order-3">
+        <div class="flex max-w-52 flex-wrap gap-x-3.5 gap-y-2 max-md:max-w-none max-sm:gap-x-3 max-sm:gap-y-1.5">
+          {SOCIAL_LINKS.map(({ label, href }) => (
+            <a class="link text-xs text-muted" href={href} target="_blank" rel="noreferrer">
+              {label}
+            </a>
+          ))}
+        </div>
 
-				<div
-					class="mt-5 flex items-center justify-between gap-3 border-t border-line pt-4 max-md:m-0 max-md:border-0 max-md:p-0"
-				>
-					<div class="grid gap-1.5 max-md:hidden">
-						<a
-							class="link link-hover text-xs text-muted"
-							href="mailto:alifhaider57@gmail.com"
-						>
-							Email me ↗
-						</a>
+        <div class="mt-5 flex items-center justify-between gap-3 border-t border-line pt-4 max-md:m-0 max-md:border-0 max-md:p-0">
+          <div class="grid gap-1.5 max-md:hidden">
+            <a class="link link-hover text-xs text-muted" href="mailto:alifhaider57@gmail.com">
+              Email me ↗
+            </a>
 
-						<a
-							class="link link-hover text-xs text-muted"
-							href="https://cal.com/alifhaider/30min"
-							target="_blank"
-							rel="noreferrer"
-						>
-							Book a call ↗
-						</a>
-					</div>
+            <a
+              class="link link-hover text-xs text-muted"
+              href="https://cal.com/alifhaider/30min"
+              target="_blank"
+              rel="noreferrer">
+              Book a call ↗
+            </a>
+          </div>
 
-					<ThemeToggle />
-				</div>
-			</div>
-		</aside>
-		<div class="min-w-0">
+          <ThemeToggle />
+        </div>
+      </div>
+    </aside>
+    <div class="min-w-0">
+      <Hero />
 
-			<Hero />
-	
-			<WorkSection />
-	
-			<AboutSection />
-	
-			<ContactSection />
-	
-			<Footer />
-		</div>
-	</main>
+      <WorkSection />
+
+      <AboutSection />
+
+      <ContactSection />
+
+      <Footer />
+    </div>
+  </main>
 </Layout>

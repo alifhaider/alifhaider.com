@@ -38,118 +38,106 @@ const items = headings
   })
 ---
 
-{
-  items.length > 0 && (
-    <nav class="text-xs leading-normal" aria-labelledby="on-this-page" data-toc>
-      <p
-        id="on-this-page"
-        class="mb-3 text-[10px] font-medium uppercase tracking-[0.12em] text-soft"
-      >
-        On this page
-      </p>
+{items.length > 0 && (
+  <nav class="text-xs leading-normal" aria-labelledby="on-this-page" data-toc>
+    <p id="on-this-page" class="mb-3 text-[10px] font-medium uppercase tracking-[0.12em] text-soft">
+      On this page
+    </p>
 
-      <ol class="border-t border-line">
-        {items.map((item) => (
-          <li class="border-b border-line">
-            <a
-              class:list={[
-                'toc-link group grid grid-cols-[2.25rem_minmax(0,1fr)] items-baseline gap-2 py-2.5 text-soft transition-colors hover:text-text',
-                item.nested && 'pl-4',
-              ]}
-              href={`#${item.slug}`}
-              data-toc-link={item.slug}
-            >
-              <span
-                class="toc-number text-[10px] tabular-nums text-soft transition-colors group-hover:text-text"
-              >
-                {item.number}
-              </span>
-              <span>{item.text}</span>
-            </a>
-          </li>
-        ))}
-      </ol>
-    </nav>
-  )
-}
+    <ol class="border-t border-line">
+      {items.map((item) => (
+        <li class="border-b border-line">
+          <a
+            class:list={[
+              'toc-link group grid grid-cols-[2.25rem_minmax(0,1fr)] items-baseline gap-2 py-2.5 text-soft transition-colors hover:text-text',
+              item.nested && 'pl-4',
+            ]}
+            href={`#${item.slug}`}
+            data-toc-link={item.slug}>
+            <span class="toc-number text-[10px] tabular-nums text-soft transition-colors group-hover:text-text">
+              {item.number}
+            </span>
+            <span>{item.text}</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </nav>
+)}
 
 <script>
-type Cleanup = () => void
+  type Cleanup = () => void
 
-let cleanup: Cleanup | undefined
+  let cleanup: Cleanup | undefined
 
-const initTableOfContents = () => {
-  cleanup?.()
+  const initTableOfContents = () => {
+    cleanup?.()
 
-  const toc = document.querySelector<HTMLElement>('[data-toc]')
+    const toc = document.querySelector<HTMLElement>('[data-toc]')
 
-  if (!toc) return
+    if (!toc) return
 
-  const links = Array.from(
-    toc.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'),
-  )
+    const links = Array.from(toc.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'))
 
-  const sections = links
-    .map((link) => document.getElementById(link.dataset.tocLink ?? ''))
-    .filter((section): section is HTMLElement => section !== null)
+    const sections = links
+      .map((link) => document.getElementById(link.dataset.tocLink ?? ''))
+      .filter((section): section is HTMLElement => section !== null)
 
-  if (sections.length === 0) return
+    if (sections.length === 0) return
 
-  let activeId = ''
+    let activeId = ''
 
-  const setActive = (id: string) => {
-    if (id === activeId) return
+    const setActive = (id: string) => {
+      if (id === activeId) return
 
-    activeId = id
+      activeId = id
 
-    for (const link of links) {
-      if (link.dataset.tocLink === id) {
-        link.setAttribute('aria-current', 'location')
-      } else {
-        link.removeAttribute('aria-current')
-      }
-    }
-  }
-
-  const update = () => {
-    const offset = 140
-    const atBottom =
-      window.innerHeight + window.scrollY >=
-      document.documentElement.scrollHeight - 2
-
-    if (atBottom) {
-      setActive(sections[sections.length - 1].id)
-
-      return
-    }
-
-    let current = sections[0].id
-
-    for (const section of sections) {
-      if (section.getBoundingClientRect().top <= offset) {
-        current = section.id
-      } else {
-        break
+      for (const link of links) {
+        if (link.dataset.tocLink === id) {
+          link.setAttribute('aria-current', 'location')
+        } else {
+          link.removeAttribute('aria-current')
+        }
       }
     }
 
-    setActive(current)
+    const update = () => {
+      const offset = 140
+      const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2
+
+      if (atBottom) {
+        setActive(sections[sections.length - 1].id)
+
+        return
+      }
+
+      let current = sections[0].id
+
+      for (const section of sections) {
+        if (section.getBoundingClientRect().top <= offset) {
+          current = section.id
+        } else {
+          break
+        }
+      }
+
+      setActive(current)
+    }
+
+    update()
+
+    window.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
+
+    cleanup = () => {
+      window.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
+      cleanup = undefined
+    }
   }
 
-  update()
+  document.addEventListener('astro:before-swap', () => cleanup?.())
 
-  window.addEventListener('scroll', update, { passive: true })
-  window.addEventListener('resize', update)
-
-  cleanup = () => {
-    window.removeEventListener('scroll', update)
-    window.removeEventListener('resize', update)
-    cleanup = undefined
-  }
-}
-
-document.addEventListener('astro:before-swap', () => cleanup?.())
-
-initTableOfContents()
-document.addEventListener('astro:page-load', initTableOfContents)
+  initTableOfContents()
+  document.addEventListener('astro:page-load', initTableOfContents)
 </script>

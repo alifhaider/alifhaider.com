@@ -2,7 +2,7 @@
 title: I put every dialog in WebSec in the URL
 description: Two dozen modals, no shared open/close state. Moving dialog state into the query string made it linkable, refresh-safe, and easier to open from notifications.
 date: 2026-08-25
-tags: ["React Router", "Zod", "URL state"]
+tags: ['React Router', 'Zod', 'URL state']
 readTime: 4 min read
 stack: React Router · Zod
 project: WebSec — SaaS billing & subscriptions
@@ -48,12 +48,9 @@ export const userDialogs = {
   open={currentDialog !== null}
   onOpenChange={(open) => {
     if (!open) closeDialog()
-  }}
->
+  }}>
   <DialogContent>
-    {currentDialog && (
-      <DialogBody type={currentDialog.type} params={currentDialog.params} />
-    )}
+    {currentDialog && <DialogBody type={currentDialog.type} params={currentDialog.params} />}
   </DialogContent>
 </Dialog>
 ```

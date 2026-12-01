@@ -1,0 +1,19 @@
+# build output
+dist/
+.vercel/
+
+# generated types
+.astro/
+
+# dependencies
+node_modules/
+
+# lockfiles
+bun.lock
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+
+# logs and local files
+*.log
+*.local/

@@ -43,17 +43,14 @@ const padNumber = (num: number) => String(num).padStart(2, '0')
     <!-- Hero Section -->
     <section class="grid grid-cols-1 gap-6 md:grid-cols-3 items-end md:gap-20 pt-19 pb-10 md:pb-13">
       <div class="col-span-2">
-        <p class="mb-3 text-tiny uppercase tracking-widest text-soft">
-          Notes / field journal
-        </p>
+        <p class="mb-3 text-tiny uppercase tracking-widest text-soft">Notes / field journal</p>
         <h1 class="max-w-170 font-serif sm:text-[clamp(48px,7vw,76px)] font-normal leading-[0.96] tracking-tighter text-5xl">
           Things I learn while building software.
         </h1>
       </div>
       <p class="mb-1 col-span-1 max-w-[320px] text-[13px] leading-[1.75] text-muted">
-        A small collection of practical notes on React, TypeScript, routing,
-        databases, product work, and the odd problem that takes longer than it
-        should.
+        A small collection of practical notes on React, TypeScript, routing, databases, product work, and the odd
+        problem that takes longer than it should.
       </p>
     </section>
 
@@ -61,8 +58,7 @@ const padNumber = (num: number) => String(num).padStart(2, '0')
     <section
       class="border-t border-line-strong"
       aria-label={SECTION_LABELS.header}
-      transition:animate={blogPageTransition}
-    >
+      transition:animate={blogPageTransition}>
       <div class="flex justify-between py-3 text-[10px] uppercase tracking-widest text-soft">
         <span>Writing</span>
         <span>01—{padNumber(posts.length)}</span>
@@ -72,8 +68,7 @@ const padNumber = (num: number) => String(num).padStart(2, '0')
         <a
           class="block border-t border-line py-7 transition-[padding-left] duration-200 motion-reduce:transition-none hover:pl-3 max-[760px]:hover:pl-0"
           href={`/blog/${post.id}/`}
-          data-astro-prefetch
-        >
+          data-astro-prefetch>
           <!-- Meta row: index + date -->
           <div class="flex justify-between gap-4 text-[10px] text-soft">
             <span>{padNumber(index + 1)}</span>
@@ -84,13 +79,10 @@ const padNumber = (num: number) => String(num).padStart(2, '0')
           <div class="pt-4 pb-5">
             <h2
               class="mb-2 max-w-170 font-serif sm:text-[clamp(30px,4vw,42px)] font-normal leading-[1.04] tracking-tighter text-3xl"
-              transition:name={`post-title-${post.id}`}
-            >
+              transition:name={`post-title-${post.id}`}>
               {post.data.title}
             </h2>
-            <p class="max-w-155 text-[13px] leading-[1.7] text-muted">
-              {post.data.description}
-            </p>
+            <p class="max-w-155 text-[13px] leading-[1.7] text-muted">{post.data.description}</p>
           </div>
 
           <!-- Footer: stack + call to action -->
@@ -106,8 +98,7 @@ const padNumber = (num: number) => String(num).padStart(2, '0')
     <section class="mt-8 border-y border-line py-5.5 text-xs leading-[1.7] text-muted">
       <p class="max-w-155">
         <span class="mr-2 text-text">{SECTION_LABELS.footer}</span>
-        I'd rather publish a few useful notes than keep a calendar full of
-        posts.
+        I'd rather publish a few useful notes than keep a calendar full of posts.
       </p>
     </section>
 

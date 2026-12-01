@@ -2,167 +2,146 @@
 ---
 
 <button
-	type="button"
-	class="group flex w-24 flex-col gap-1.5 border-0 bg-transparent p-0 text-[10px] font-medium uppercase leading-none tracking-[0.12em] text-soft transition-colors hover:text-text"
-	data-theme-toggle
-	aria-label="Switch to night mode"
-	aria-pressed="false"
->
-	<div class="flex w-full items-center justify-between">
-		<span class="transition-opacity duration-300" data-label="day"> Day </span>
+  type="button"
+  class="group flex w-24 flex-col gap-1.5 border-0 bg-transparent p-0 text-[10px] font-medium uppercase leading-none tracking-[0.12em] text-soft transition-colors hover:text-text"
+  data-theme-toggle
+  aria-label="Switch to night mode"
+  aria-pressed="false">
+  <div class="flex w-full items-center justify-between">
+    <span class="transition-opacity duration-300" data-label="day">
+      {' '}
+      Day{' '}
+    </span>
 
-		<span class="transition-opacity duration-300" data-label="night">
-			Night
-		</span>
-	</div>
+    <span class="transition-opacity duration-300" data-label="night">
+      Night
+    </span>
+  </div>
 
-	<div class="relative h-2 w-full" aria-hidden="true">
-		<!-- Base line -->
-		<span
-			class="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-current/20"
-		></span>
+  <div class="relative h-2 w-full" aria-hidden="true">
+    <!-- Base line -->
+    <span class="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-current/20"></span>
 
-		<!-- Active line -->
-		<span
-			class="absolute left-0 top-1/2 h-0.5 w-1/2 -translate-y-1/2 bg-current transition-[left] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
-			data-active-line
-		></span>
+    <!-- Active line -->
+    <span
+      class="absolute left-0 top-1/2 h-0.5 w-1/2 -translate-y-1/2 bg-current transition-[left] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+      data-active-line></span>
 
-		<!-- Indicator -->
-		<span
-			class="pointer-events-none absolute left-0 top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border border-current bg-current transition-[left] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
-			data-indicator
-		></span>
-	</div>
+    <!-- Indicator -->
+    <span
+      class="pointer-events-none absolute left-0 top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border border-current bg-current transition-[left] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+      data-indicator></span>
+  </div>
 </button>
 
 <script>
-const initThemeToggle = () => {
-	document
-		.querySelectorAll<HTMLButtonElement>("[data-theme-toggle]")
-		.forEach((toggle) => {
-			if (toggle.dataset.initialized) return;
+  const initThemeToggle = () => {
+    document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((toggle) => {
+      if (toggle.dataset.initialized) return
 
-			toggle.dataset.initialized = "true";
+      toggle.dataset.initialized = 'true'
 
-			const day = toggle.querySelector<HTMLElement>('[data-label="day"]');
+      const day = toggle.querySelector<HTMLElement>('[data-label="day"]')
 
-			const night = toggle.querySelector<HTMLElement>('[data-label="night"]');
+      const night = toggle.querySelector<HTMLElement>('[data-label="night"]')
 
-			const activeLine =
-				toggle.querySelector<HTMLElement>("[data-active-line]");
+      const activeLine = toggle.querySelector<HTMLElement>('[data-active-line]')
 
-			const indicator = toggle.querySelector<HTMLElement>("[data-indicator]");
+      const indicator = toggle.querySelector<HTMLElement>('[data-indicator]')
 
-			const sync = () => {
-				const isDark = document.documentElement.dataset.theme === "dark";
+      const sync = () => {
+        const isDark = document.documentElement.dataset.theme === 'dark'
 
-				day?.classList.toggle("opacity-100", !isDark);
-				day?.classList.toggle("opacity-40", isDark);
+        day?.classList.toggle('opacity-100', !isDark)
+        day?.classList.toggle('opacity-40', isDark)
 
-				night?.classList.toggle("opacity-100", isDark);
-				night?.classList.toggle("opacity-40", !isDark);
+        night?.classList.toggle('opacity-100', isDark)
+        night?.classList.toggle('opacity-40', !isDark)
 
-				// Both the active line and indicator use the
-				// exact same position.
-				activeLine?.style.setProperty("left", isDark ? "50%" : "0%");
+        // Both the active line and indicator use the
+        // exact same position.
+        activeLine?.style.setProperty('left', isDark ? '50%' : '0%')
 
-				indicator?.style.setProperty("left", isDark ? "100%" : "0%");
+        indicator?.style.setProperty('left', isDark ? '100%' : '0%')
 
-				toggle.setAttribute("aria-pressed", String(isDark));
+        toggle.setAttribute('aria-pressed', String(isDark))
 
-				toggle.setAttribute(
-					"aria-label",
-					isDark ? "Switch to day mode" : "Switch to night mode",
-				);
-			};
+        toggle.setAttribute('aria-label', isDark ? 'Switch to day mode' : 'Switch to night mode')
+      }
 
-			toggle.addEventListener("click", () => {
-				const root = document.documentElement;
+      toggle.addEventListener('click', () => {
+        const root = document.documentElement
 
-				const nextTheme = root.dataset.theme === "dark" ? "light" : "dark";
+        const nextTheme = root.dataset.theme === 'dark' ? 'light' : 'dark'
 
-				const applyTheme = () => {
-					root.dataset.theme = nextTheme;
-					localStorage.setItem("theme", nextTheme);
+        const applyTheme = () => {
+          root.dataset.theme = nextTheme
+          localStorage.setItem('theme', nextTheme)
 
-					document
-						.querySelector('meta[name="theme-color"]')
-						?.setAttribute(
-							"content",
-							nextTheme === "dark" ? "#171716" : "#f6f5f2",
-						);
+          document
+            .querySelector('meta[name="theme-color"]')
+            ?.setAttribute('content', nextTheme === 'dark' ? '#171716' : '#f6f5f2')
 
-					sync();
-				};
+          sync()
+        }
 
-				const reduceMotion = window.matchMedia(
-					"(prefers-reduced-motion: reduce)",
-				).matches;
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-				const viewTransitionDocument = document as Document & {
-					startViewTransition?: (update: () => void) => {
-						ready: Promise<void>;
-						finished: Promise<void>;
-					};
-				};
+        const viewTransitionDocument = document as Document & {
+          startViewTransition?: (update: () => void) => {
+            ready: Promise<void>
+            finished: Promise<void>
+          }
+        }
 
-				// Fall back to an instant swap when view transitions are
-				// unavailable or the visitor prefers reduced motion.
-				if (!viewTransitionDocument.startViewTransition || reduceMotion) {
-					applyTheme();
+        // Fall back to an instant swap when view transitions are
+        // unavailable or the visitor prefers reduced motion.
+        if (!viewTransitionDocument.startViewTransition || reduceMotion) {
+          applyTheme()
 
-					return;
-				}
+          return
+        }
 
-				// Reveal the new theme with a circle expanding from the toggle.
-				const rect = toggle.getBoundingClientRect();
+        // Reveal the new theme with a circle expanding from the toggle.
+        const rect = toggle.getBoundingClientRect()
 
-				const x = rect.left + rect.width / 2;
+        const x = rect.left + rect.width / 2
 
-				const y = rect.top + rect.height / 2;
+        const y = rect.top + rect.height / 2
 
-				const radius = Math.hypot(
-					Math.max(x, window.innerWidth - x),
-					Math.max(y, window.innerHeight - y),
-				);
+        const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y))
 
-				root.dataset.themeSwitching = "true";
+        root.dataset.themeSwitching = 'true'
 
-				const transition = viewTransitionDocument.startViewTransition(
-					applyTheme,
-				);
+        const transition = viewTransitionDocument.startViewTransition(applyTheme)
 
-				transition.ready
-					.then(() => {
-						root.animate(
-							{
-								clipPath: [
-									`circle(0px at ${x}px ${y}px)`,
-									`circle(${radius}px at ${x}px ${y}px)`,
-								],
-							},
-							{
-								duration: 650,
-								easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-								pseudoElement: "::view-transition-new(root)",
-							},
-						);
-					})
-					.catch(() => {
-						// The transition was skipped — the theme is already applied.
-					});
+        transition.ready
+          .then(() => {
+            root.animate(
+              {
+                clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`],
+              },
+              {
+                duration: 650,
+                easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                pseudoElement: '::view-transition-new(root)',
+              },
+            )
+          })
+          .catch(() => {
+            // The transition was skipped — the theme is already applied.
+          })
 
-				transition.finished.finally(() => {
-					delete root.dataset.themeSwitching;
-				});
-			});
+        transition.finished.finally(() => {
+          delete root.dataset.themeSwitching
+        })
+      })
 
-			sync();
-		});
-};
+      sync()
+    })
+  }
 
-initThemeToggle();
+  initThemeToggle()
 
-document.addEventListener("astro:page-load", initThemeToggle);
+  document.addEventListener('astro:page-load', initThemeToggle)
 </script>

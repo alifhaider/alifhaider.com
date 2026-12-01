@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 /* Ignore legacy backup of the old Remix homepage — it is not part of the site. */
 @source not "../../homepage-backup.txt";
@@ -20,7 +20,7 @@
   --line-strong: #bcb8af;
 }
 
-html[data-theme="dark"] {
+html[data-theme='dark'] {
   --bg: #171716;
   --surface: #222220;
   --text: #f1f0ec;
@@ -45,8 +45,8 @@ html[data-theme="dark"] {
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
 
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-serif: "Newsreader Variable", Georgia, serif;
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-serif: 'Newsreader Variable', Georgia, serif;
 }
 
 @keyframes blog-page-in {
@@ -183,12 +183,12 @@ html[data-theme-switching]::view-transition-new(root) {
   Current "On this page" item. This sits outside the components layer so it
   wins over the text-soft utility applied to the link.
 */
-.toc-link[aria-current="location"] {
+.toc-link[aria-current='location'] {
   color: var(--text);
   font-weight: 500;
   background: var(--surface);
 }
 
-.toc-link[aria-current="location"] .toc-number {
+.toc-link[aria-current='location'] .toc-number {
   color: var(--text);
 }

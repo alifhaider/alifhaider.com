@@ -12,7 +12,9 @@
     "astro": "astro",
     "check": "astro check",
     "typecheck": "astro check",
-    "format": "biome check --fix --unsafe"
+    "format": "biome check --write --unsafe . && prettier --write .",
+    "format:check": "biome ci . && prettier --check .",
+    "lint": "biome lint ."
   },
   "dependencies": {
     "@astrojs/mdx": "8.1.6",
@@ -26,6 +28,8 @@
   "devDependencies": {
     "@astrojs/check": "0.9.12",
     "@biomejs/biome": "2.5.9",
-    "typescript": "^7.0.2"
+    "prettier": "^3.10.1",
+    "prettier-plugin-astro": "^1.1.2",
+    "typescript": "^6"
   }
 }

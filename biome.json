@@ -9,13 +9,7 @@
     "includes": ["**", "!!**/dist"]
   },
   "formatter": {
-    "enabled": true,
-    "indentStyle": "space",
-    "lineWidth": 120,
-    "attributePosition": "auto",
-    "lineEnding": "lf",
-    "indentWidth": 2,
-    "bracketSameLine": true
+    "enabled": false
   },
   "linter": {
     "enabled": true,
@@ -28,8 +22,7 @@
   },
   "javascript": {
     "formatter": {
-      "semicolons": "asNeeded",
-      "quoteStyle": "single"
+      "enabled": false
     }
   },
   "css": {
