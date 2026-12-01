@@ -27,14 +27,15 @@ Manage it with `astro dev stop`, `astro dev status`, and `astro dev logs`.
 - `src/pages/index.astro` — portfolio home (two-column editorial layout)
 - `src/pages/blog/index.astro` — blog journal
 - `src/pages/blog/[slug].astro` — individual notes
+- `src/components/blog/TableOfContents.astro` — sticky "On this page" side navigation
 - `src/content/blog/*.mdx` — blog posts (content collection)
 - `src/styles/global.css` — design tokens, themes, and layout styles
 - `src/components/ThemeToggle.astro` — dark/light mode toggle
 
-Blog post frontmatter fields: `title`, `description`, `date`, `tags`, `readTime`, `stack`, `sketch` (`flow` | `columns` | `queue`).
+Blog post frontmatter fields: `title`, `description`, `date`, `tags`, `readTime`, `stack`, and the optional `project` / `projectHref` pair.
 
 ## Notes
 
 - Theme (light/dark) is stored in `localStorage` and set before paint to avoid flashes.
-- Fonts: Inter + Newsreader via Google Fonts.
-- Social links and project hrefs in `src/pages/index.astro` are placeholders where real URLs were not provided — replace them.
+- Fonts: Inter + Newsreader via Fontsource.
+- Social links and project hrefs live in `src/pages/index.astro` and `src/components/sections/WorkSection.astro`.
