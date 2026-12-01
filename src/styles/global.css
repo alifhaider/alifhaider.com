@@ -18,6 +18,7 @@
   --soft: #8b8982;
   --line: #d5d2ca;
   --line-strong: #bcb8af;
+  color-scheme: light;
 }
 
 html[data-theme='dark'] {
@@ -28,10 +29,11 @@ html[data-theme='dark'] {
   --soft: #85827b;
   --line: #383733;
   --line-strong: #5a5750;
+  color-scheme: dark;
 }
 
 @theme {
-  --breakpoint-md: 860px;
+  --breakpoint-md: 900px;
   --breakpoint-sm: 520px;
   --text-tiny: 11px;
 }
@@ -96,6 +98,14 @@ html[data-theme-switching]::view-transition-new(root) {
   }
   @media (prefers-reduced-motion: reduce) {
     html {
+      scroll-behavior: auto;
+    }
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms;
+      animation-iteration-count: 1;
+      transition-duration: 0.01ms;
       scroll-behavior: auto;
     }
   }

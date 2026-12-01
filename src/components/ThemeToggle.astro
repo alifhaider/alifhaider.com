@@ -5,7 +5,7 @@
   type="button"
   class="group flex w-24 flex-col gap-1.5 border-0 bg-transparent p-0 text-[10px] font-medium uppercase leading-none tracking-[0.12em] text-soft transition-colors hover:text-text"
   data-theme-toggle
-  aria-label="Switch to night mode"
+  aria-label="Dark mode"
   aria-pressed="false">
   <div class="flex w-full items-center justify-between">
     <span class="transition-opacity duration-300" data-label="day">
@@ -35,113 +35,132 @@
 </button>
 
 <script>
-  const initThemeToggle = () => {
+  type Theme = 'light' | 'dark'
+
+  const THEME_COLORS: Record<Theme, string> = {
+    light: '#f6f5f2',
+    dark: '#171716',
+  }
+
+  const currentTheme = (): Theme => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light')
+
+  // Persistence is best-effort: storage can throw (private mode, blocked
+  // cookies) and the theme change must not depend on it succeeding.
+  const persistTheme = (theme: Theme) => {
+    try {
+      localStorage.setItem('theme', theme)
+    } catch {
+      // The current session can still use the selected theme.
+    }
+  }
+
+  // Sync every rendered toggle with <html data-theme>. Runs on first load and
+  // after ClientRouter swaps in new markup.
+  const syncThemeToggles = () => {
+    const isDark = currentTheme() === 'dark'
+
     document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((toggle) => {
-      if (toggle.dataset.initialized) return
+      toggle.querySelector<HTMLElement>('[data-label="day"]')?.classList.toggle('opacity-100', !isDark)
+      toggle.querySelector<HTMLElement>('[data-label="day"]')?.classList.toggle('opacity-40', isDark)
 
-      toggle.dataset.initialized = 'true'
+      toggle.querySelector<HTMLElement>('[data-label="night"]')?.classList.toggle('opacity-100', isDark)
+      toggle.querySelector<HTMLElement>('[data-label="night"]')?.classList.toggle('opacity-40', !isDark)
 
-      const day = toggle.querySelector<HTMLElement>('[data-label="day"]')
+      // Both the active line and the indicator share the same position.
+      toggle.querySelector<HTMLElement>('[data-active-line]')?.style.setProperty('left', isDark ? '50%' : '0%')
+      toggle.querySelector<HTMLElement>('[data-indicator]')?.style.setProperty('left', isDark ? '100%' : '0%')
 
-      const night = toggle.querySelector<HTMLElement>('[data-label="night"]')
-
-      const activeLine = toggle.querySelector<HTMLElement>('[data-active-line]')
-
-      const indicator = toggle.querySelector<HTMLElement>('[data-indicator]')
-
-      const sync = () => {
-        const isDark = document.documentElement.dataset.theme === 'dark'
-
-        day?.classList.toggle('opacity-100', !isDark)
-        day?.classList.toggle('opacity-40', isDark)
-
-        night?.classList.toggle('opacity-100', isDark)
-        night?.classList.toggle('opacity-40', !isDark)
-
-        // Both the active line and indicator use the
-        // exact same position.
-        activeLine?.style.setProperty('left', isDark ? '50%' : '0%')
-
-        indicator?.style.setProperty('left', isDark ? '100%' : '0%')
-
-        toggle.setAttribute('aria-pressed', String(isDark))
-
-        toggle.setAttribute('aria-label', isDark ? 'Switch to day mode' : 'Switch to night mode')
-      }
-
-      toggle.addEventListener('click', () => {
-        const root = document.documentElement
-
-        const nextTheme = root.dataset.theme === 'dark' ? 'light' : 'dark'
-
-        const applyTheme = () => {
-          root.dataset.theme = nextTheme
-          localStorage.setItem('theme', nextTheme)
-
-          document
-            .querySelector('meta[name="theme-color"]')
-            ?.setAttribute('content', nextTheme === 'dark' ? '#171716' : '#f6f5f2')
-
-          sync()
-        }
-
-        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
-        const viewTransitionDocument = document as Document & {
-          startViewTransition?: (update: () => void) => {
-            ready: Promise<void>
-            finished: Promise<void>
-          }
-        }
-
-        // Fall back to an instant swap when view transitions are
-        // unavailable or the visitor prefers reduced motion.
-        if (!viewTransitionDocument.startViewTransition || reduceMotion) {
-          applyTheme()
-
-          return
-        }
-
-        // Reveal the new theme with a circle expanding from the toggle.
-        const rect = toggle.getBoundingClientRect()
-
-        const x = rect.left + rect.width / 2
-
-        const y = rect.top + rect.height / 2
-
-        const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y))
-
-        root.dataset.themeSwitching = 'true'
-
-        const transition = viewTransitionDocument.startViewTransition(applyTheme)
-
-        transition.ready
-          .then(() => {
-            root.animate(
-              {
-                clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`],
-              },
-              {
-                duration: 650,
-                easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-                pseudoElement: '::view-transition-new(root)',
-              },
-            )
-          })
-          .catch(() => {
-            // The transition was skipped — the theme is already applied.
-          })
-
-        transition.finished.finally(() => {
-          delete root.dataset.themeSwitching
-        })
-      })
-
-      sync()
+      toggle.setAttribute('aria-pressed', String(isDark))
     })
   }
 
-  initThemeToggle()
+  const switchTheme = (toggle: HTMLButtonElement) => {
+    const root = document.documentElement
 
-  document.addEventListener('astro:page-load', initThemeToggle)
+    // Ignore repeat clicks while a reveal is already in flight.
+    if (root.dataset.themeSwitching === 'true') return
+
+    const nextTheme: Theme = currentTheme() === 'dark' ? 'light' : 'dark'
+
+    const applyTheme = () => {
+      root.dataset.theme = nextTheme
+      persistTheme(nextTheme)
+
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLORS[nextTheme])
+
+      syncThemeToggles()
+    }
+
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    const viewTransitionDocument = document as Document & {
+      startViewTransition?: (update: () => void) => {
+        ready: Promise<void>
+        finished: Promise<void>
+      }
+    }
+
+    // Fall back to an instant swap when view transitions are
+    // unavailable or the visitor prefers reduced motion.
+    if (!viewTransitionDocument.startViewTransition || reduceMotion) {
+      applyTheme()
+
+      return
+    }
+
+    // Reveal the new theme with a circle expanding from the toggle.
+    const rect = toggle.getBoundingClientRect()
+
+    const x = rect.left + rect.width / 2
+
+    const y = rect.top + rect.height / 2
+
+    const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y))
+
+    root.dataset.themeSwitching = 'true'
+
+    const transition = viewTransitionDocument.startViewTransition(applyTheme)
+
+    transition.ready
+      .then(() => {
+        root.animate(
+          {
+            clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`],
+          },
+          {
+            duration: 650,
+            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+            pseudoElement: '::view-transition-new(root)',
+          },
+        )
+      })
+      .catch(() => {
+        // The transition was skipped — the theme is already applied.
+      })
+
+    const clearSwitching = () => {
+      delete root.dataset.themeSwitching
+    }
+
+    // `finished` rejects when the update callback fails; clean up either way.
+    void transition.finished.then(clearSwitching, clearSwitching)
+  }
+
+  // One delegated listener survives ClientRouter navigation, so buttons never
+  // need per-element handlers or a "initialized" flag.
+  document.addEventListener('click', (event) => {
+    const target = event.target
+
+    if (!(target instanceof Element)) return
+
+    const toggle = target.closest<HTMLButtonElement>('[data-theme-toggle]')
+
+    if (!toggle) return
+
+    switchTheme(toggle)
+  })
+
+  document.addEventListener('astro:page-load', syncThemeToggles)
+
+  syncThemeToggles()
 </script>

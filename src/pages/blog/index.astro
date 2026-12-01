@@ -30,7 +30,7 @@ const padNumber = (num: number) => String(num).padStart(2, '0')
 ---
 
 <Layout title={`Blog — ${SITE_TITLE}`} description={BLOG_DESCRIPTION}>
-  <main class="mx-auto w-[min(1040px,calc(100%-48px))] max-[760px]:w-[min(100%-28px,700px)]">
+  <main id="main-content" class="mx-auto w-[min(1040px,calc(100%-48px))] max-[760px]:w-[min(100%-28px,700px)]">
     <!-- Header -->
     <header class="flex min-h-18 items-center justify-between gap-5 border-b border-line max-sm:min-h-15">
       <a class="font-serif text-2xl tracking-tight" href="/" transition:name="site-title">
