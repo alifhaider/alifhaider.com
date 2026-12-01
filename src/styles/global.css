@@ -117,6 +117,9 @@ html[data-theme-switching]::view-transition-new(root) {
   }
 
   /* Article content (markdown output) */
+  .article-body :is(h2, h3) {
+    scroll-margin-top: 2rem;
+  }
   .article-body p,
   .article-body li {
     @apply mb-5 text-[15px] leading-[1.9] text-muted;
@@ -174,4 +177,18 @@ html[data-theme-switching]::view-transition-new(root) {
       border-top: 1px solid var(--line);
     }
   }
+}
+
+/*
+  Current "On this page" item. This sits outside the components layer so it
+  wins over the text-soft utility applied to the link.
+*/
+.toc-link[aria-current="location"] {
+  color: var(--text);
+  font-weight: 500;
+  background: var(--surface);
+}
+
+.toc-link[aria-current="location"] .toc-number {
+  color: var(--text);
 }
