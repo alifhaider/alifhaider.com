@@ -71,6 +71,22 @@ html[data-theme="dark"] {
   }
 }
 
+/*
+  Theme switch: let the JS clip-path animation on the new root drive the
+  reveal, instead of the default cross-fade. Scoped to the toggle so page
+  navigation keeps Astro's normal transition.
+*/
+html[data-theme-switching]::view-transition-group(*),
+html[data-theme-switching]::view-transition-old(*),
+html[data-theme-switching]::view-transition-new(*) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html[data-theme-switching]::view-transition-new(root) {
+  z-index: 1;
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
