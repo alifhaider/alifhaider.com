@@ -1,13 +1,18 @@
 ---
-import { getCollection, render } from 'astro:content'
+import { type CollectionEntry, getCollection, render } from 'astro:content'
 import TableOfContents from '../../components/blog/TableOfContents.astro'
 import Footer from '../../components/sections/Footer.astro'
 import ThemeToggle from '../../components/ThemeToggle.astro'
 import Layout from '../../layouts/Layout.astro'
 import { blogPageTransition } from '../../lib/transitions'
 
+interface Props {
+  post: CollectionEntry<'blog'>
+}
+
 export async function getStaticPaths() {
   const posts = await getCollection('blog')
+
   return posts.map((post) => ({
     params: { slug: post.id },
     props: { post },
@@ -18,85 +23,98 @@ const { post } = Astro.props
 const { Content, headings } = await render(post)
 
 const { title, description, date, tags, readTime, project, projectHref } = post.data
-const dateString = date.toLocaleDateString('en-US', {
+
+const publishedDate = date.toISOString().slice(0, 10)
+
+const dateString = new Intl.DateTimeFormat('en-US', {
   month: 'long',
   day: 'numeric',
   year: 'numeric',
-})
+  timeZone: 'UTC',
+}).format(date)
 ---
 
 <Layout title={`${title} — Alif Haider`} description={description}>
-  <main id="main-content" class="mx-auto w-[calc(100%-48px)] max-w-6xl sm:w-[calc(100%-28px)]">
+  <div class="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
     <header class="flex min-h-18 items-center justify-between gap-5 border-b border-line sm:min-h-16">
       <a class="font-serif text-2xl tracking-tight" href="/" transition:name="site-title">
         Alif Haider
       </a>
+
       <div class="flex items-center gap-5 sm:gap-3">
-        <a class="link link-hover text-xs text-muted" href="/blog/">
-          Blog
-        </a>
+        <nav aria-label="Blog navigation">
+          <a class="link link-hover text-xs text-muted" href="/blog/">
+            Blog
+          </a>
+        </nav>
+
         <ThemeToggle />
       </div>
     </header>
 
-    <article class="py-20 sm:py-16" transition:animate={blogPageTransition}>
-      <header class="mx-auto max-w-5xl">
-        {project && (
-          <p class="mb-3.5">
-            {projectHref ? (
-              <a
-                href={projectHref}
-                target="_blank"
-                rel="noreferrer"
-                class="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1 text-[10px] uppercase tracking-wider text-muted hover:text-text hover:border-line-strong">
-                <span>{project}</span>
-                <span aria-hidden="true">↗</span>
-              </a>
-            ) : (
-              <span class="inline-flex rounded-full border border-line bg-surface px-3 py-1 text-[10px] uppercase tracking-wider text-muted">
-                {project}
-              </span>
-            )}
+    <main id="main-content">
+      <article class="py-16 sm:py-20" transition:animate={blogPageTransition}>
+        <header class="mx-auto max-w-5xl">
+          {project && (
+            <p class="mb-3.5">
+              {projectHref ? (
+                <a
+                  href={projectHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1 text-[10px] uppercase tracking-wider text-muted transition-colors hover:border-line-strong hover:text-text">
+                  <span>{project}</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              ) : (
+                <span class="inline-flex rounded-full border border-line bg-surface px-3 py-1 text-[10px] uppercase tracking-wider text-muted">
+                  {project}
+                </span>
+              )}
+            </p>
+          )}
+
+          <p class="mb-3 text-tiny uppercase tracking-wider text-soft">
+            <time datetime={publishedDate}>{dateString}</time>
+            <span class="mx-1.5" aria-hidden="true">
+              ·
+            </span>
+            <span>{readTime}</span>
           </p>
-        )}
-        <p class="mb-3 text-tiny uppercase tracking-wider text-soft">
-          {dateString}· {readTime}
-        </p>
-        <h1
-          class="font-serif text-5xl font-normal leading-[0.96] tracking-tighter sm:text-6xl lg:text-7xl xl:text-[82px]"
-          transition:name={`post-title-${post.id}`}>
-          {title}
-        </h1>
-        <p class="mt-6 max-w-3xl text-base leading-relaxed text-muted sm:text-sm">{description}</p>
-      </header>
 
-      <div class="mx-auto mt-16 grid max-w-5xl grid-cols-[190px_minmax(0,1fr)] gap-14 max-lg:grid-cols-1 max-lg:gap-10">
-        <aside class="lg:sticky lg:top-8 lg:max-h-[calc(100vh-4rem)] lg:self-start lg:overflow-y-auto">
-          <TableOfContents headings={headings} />
+          <h1
+            class="text-balance font-serif text-5xl font-normal leading-[0.96] tracking-tighter sm:text-6xl lg:text-7xl xl:text-[82px]"
+            transition:name={`post-title-${post.id}`}>
+            {title}
+          </h1>
 
-          <div class="mt-8 border-t border-line pt-4">
-            <p class="mb-2.5 text-[10px] font-medium uppercase tracking-[0.12em] text-soft">Tags</p>
+          <p class="mt-6 max-w-3xl text-pretty text-base leading-relaxed text-muted sm:text-sm">{description}</p>
+        </header>
 
-            <div class="flex flex-wrap gap-x-3 gap-y-1.5 text-xs leading-normal text-soft">
-              {tags.map((tag) => (
-                <span>{tag}</span>
-              ))}
-            </div>
-          </div>
-        </aside>
+        <div class="mx-auto mt-16 grid max-w-5xl grid-cols-[190px_minmax(0,1fr)] gap-14 max-lg:grid-cols-1 max-lg:gap-8">
+          <aside class="lg:sticky lg:top-8 lg:max-h-[calc(100vh-4rem)] lg:self-start lg:overflow-y-auto">
+            <TableOfContents headings={headings} />
 
-        <div class="article-body mx-auto min-w-0 w-full max-w-3xl lg:mx-0">
-          <Content />
-          <div class="mt-14 flex gap-4 border-t border-line pt-4 text-tiny text-soft">
-            <span class="uppercase tracking-wider">Filed under</span>
-            <a class="link text-text" href="/blog/">
-              {tags.join(' · ')}
-            </a>
+            {tags.length > 0 && (
+              <div class="mt-8 border-t border-line pt-4">
+                <p class="mb-2.5 text-[10px] font-medium uppercase tracking-[0.12em] text-soft">Tags</p>
+
+                <ul class="flex flex-wrap gap-x-3 gap-y-1.5 text-xs leading-normal text-soft">
+                  {tags.map((tag) => (
+                    <li>{tag}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </aside>
+
+          <div class="article-body mx-auto min-w-0 w-full max-w-3xl lg:mx-0">
+            <Content />
           </div>
         </div>
-      </div>
-    </article>
+      </article>
+    </main>
 
     <Footer linkHref="/blog/" linkLabel="More notes →" />
-  </main>
+  </div>
 </Layout>

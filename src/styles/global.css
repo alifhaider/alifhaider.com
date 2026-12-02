@@ -126,7 +126,7 @@ html[data-theme-switching]::view-transition-new(root) {
 
   /* Article content (markdown output) */
   .article-body :is(h2, h3) {
-    scroll-margin-top: 2rem;
+    scroll-margin-top: 8.75rem;
   }
   .article-body p,
   .article-body li {

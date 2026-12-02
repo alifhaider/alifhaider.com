@@ -9,33 +9,42 @@ interface Props {
   headings: Heading[]
 }
 
+interface TocItem extends Heading {
+  number: string
+  nested: boolean
+}
+
 const { headings } = Astro.props
+
+const items: TocItem[] = []
 
 let sectionIndex = 0
 let subsectionIndex = 0
 
-const items = headings
-  .filter(({ depth }) => depth === 2 || depth === 3)
-  .map((heading) => {
-    if (heading.depth === 2) {
-      sectionIndex += 1
-      subsectionIndex = 0
+for (const heading of headings) {
+  if (heading.depth === 2) {
+    sectionIndex += 1
+    subsectionIndex = 0
 
-      return {
-        ...heading,
-        number: String(sectionIndex).padStart(2, '0'),
-        nested: false,
-      }
-    }
+    items.push({
+      ...heading,
+      number: String(sectionIndex).padStart(2, '0'),
+      nested: false,
+    })
 
+    continue
+  }
+
+  if (heading.depth === 3 && sectionIndex > 0) {
     subsectionIndex += 1
 
-    return {
+    items.push({
       ...heading,
-      number: `${String(Math.max(sectionIndex, 1)).padStart(2, '0')}.${subsectionIndex}`,
+      number: `${String(sectionIndex).padStart(2, '0')}.${subsectionIndex}`,
       nested: true,
-    }
-  })
+    })
+  }
+}
 ---
 
 {items.length > 0 && (
@@ -49,14 +58,17 @@ const items = headings
         <li class="border-b border-line">
           <a
             class:list={[
-              'toc-link group grid grid-cols-[2.25rem_minmax(0,1fr)] items-baseline gap-2 py-2.5 text-soft transition-colors hover:text-text',
+              'toc-link group grid grid-cols-[2.25rem_minmax(0,1fr)] items-baseline gap-2 py-2.5 text-soft transition-colors hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current aria-[current=location]:text-text',
               item.nested && 'pl-4',
             ]}
             href={`#${item.slug}`}
             data-toc-link={item.slug}>
-            <span class="toc-number text-[10px] tabular-nums text-soft transition-colors group-hover:text-text">
+            <span
+              aria-hidden="true"
+              class="toc-number text-[10px] tabular-nums text-soft transition-colors group-hover:text-text group-aria-[current=location]:text-text">
               {item.number}
             </span>
+
             <span>{item.text}</span>
           </a>
         </li>
@@ -66,6 +78,8 @@ const items = headings
 )}
 
 <script>
+  const ACTIVATION_OFFSET = 140
+
   type Cleanup = () => void
 
   let cleanup: Cleanup | undefined
@@ -79,79 +93,102 @@ const items = headings
 
     const links = Array.from(toc.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'))
 
-    const sections = links
-      .map((link) => document.getElementById(link.dataset.tocLink ?? ''))
-      .filter((section): section is HTMLElement => section !== null)
+    const entries = links.flatMap((link) => {
+      const id = link.dataset.tocLink
 
-    if (sections.length === 0) return
+      if (!id) return []
+
+      const section = document.getElementById(id)
+
+      return section ? [{ link, section }] : []
+    })
+
+    if (entries.length === 0) return
 
     let activeId = ''
+    let activeLink: HTMLAnchorElement | undefined
+    let frame: number | undefined
+    let disposed = false
 
     const setActive = (id: string) => {
       if (id === activeId) return
 
       activeId = id
 
-      for (const link of links) {
-        if (link.dataset.tocLink === id) {
-          link.setAttribute('aria-current', 'location')
-        } else {
-          link.removeAttribute('aria-current')
-        }
-      }
+      activeLink?.removeAttribute('aria-current')
+
+      activeLink = entries.find(({ section }) => section.id === id)?.link
+
+      activeLink?.setAttribute('aria-current', 'location')
     }
 
     const update = () => {
-      const offset = 140
-      const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2
+      frame = undefined
+
+      const { documentElement } = document
+
+      const atBottom = window.innerHeight + window.scrollY >= documentElement.scrollHeight - 2
 
       if (atBottom) {
-        setActive(sections[sections.length - 1].id)
+        setActive(entries[entries.length - 1].section.id)
 
         return
       }
 
-      let current = sections[0].id
+      let currentId = entries[0].section.id
 
-      for (const section of sections) {
-        if (section.getBoundingClientRect().top <= offset) {
-          current = section.id
-        } else {
+      for (const { section } of entries) {
+        if (section.getBoundingClientRect().top > ACTIVATION_OFFSET) {
           break
         }
+
+        currentId = section.id
       }
 
-      setActive(current)
+      setActive(currentId)
     }
 
-    // Measuring scrollHeight/getBoundingClientRect before the document has
-    // finished loading forces layout early. Firefox warns about that and the
-    // values can be wrong while stylesheets are still loading, so defer the
-    // first sync until `load`.
-    const start = () => {
-      window.removeEventListener('load', start)
-      update()
+    const scheduleUpdate = () => {
+      if (disposed || frame !== undefined) return
+
+      frame = window.requestAnimationFrame(update)
     }
 
-    if (document.readyState === 'complete') {
-      update()
-    } else {
-      window.addEventListener('load', start, { once: true })
-    }
+    window.addEventListener('scroll', scheduleUpdate, { passive: true })
+    window.addEventListener('resize', scheduleUpdate)
+    window.addEventListener('hashchange', scheduleUpdate)
 
-    window.addEventListener('scroll', update, { passive: true })
-    window.addEventListener('resize', update)
+    // Recalculate when article content changes size, such as when images load.
+    const article = toc.closest('article')
+
+    let resizeObserver: ResizeObserver | undefined
+
+    if (typeof ResizeObserver !== 'undefined' && article) {
+      resizeObserver = new ResizeObserver(scheduleUpdate)
+      resizeObserver.observe(article)
+    }
 
     cleanup = () => {
-      window.removeEventListener('load', start)
-      window.removeEventListener('scroll', update)
-      window.removeEventListener('resize', update)
+      disposed = true
+
+      if (frame !== undefined) {
+        window.cancelAnimationFrame(frame)
+        frame = undefined
+      }
+
+      window.removeEventListener('scroll', scheduleUpdate)
+      window.removeEventListener('resize', scheduleUpdate)
+      window.removeEventListener('hashchange', scheduleUpdate)
+
+      resizeObserver?.disconnect()
+
       cleanup = undefined
     }
+
+    scheduleUpdate()
   }
 
   document.addEventListener('astro:before-swap', () => cleanup?.())
 
-  initTableOfContents()
   document.addEventListener('astro:page-load', initTableOfContents)
 </script>
