@@ -124,12 +124,26 @@ const items = headings
       setActive(current)
     }
 
-    update()
+    // Measuring scrollHeight/getBoundingClientRect before the document has
+    // finished loading forces layout early. Firefox warns about that and the
+    // values can be wrong while stylesheets are still loading, so defer the
+    // first sync until `load`.
+    const start = () => {
+      window.removeEventListener('load', start)
+      update()
+    }
+
+    if (document.readyState === 'complete') {
+      update()
+    } else {
+      window.addEventListener('load', start, { once: true })
+    }
 
     window.addEventListener('scroll', update, { passive: true })
     window.addEventListener('resize', update)
 
     cleanup = () => {
+      window.removeEventListener('load', start)
       window.removeEventListener('scroll', update)
       window.removeEventListener('resize', update)
       cleanup = undefined

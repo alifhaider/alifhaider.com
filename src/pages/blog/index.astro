@@ -30,8 +30,7 @@ const padNumber = (num: number) => String(num).padStart(2, '0')
 ---
 
 <Layout title={`Blog — ${SITE_TITLE}`} description={BLOG_DESCRIPTION}>
-  <main id="main-content" class="mx-auto w-[min(1040px,calc(100%-48px))] max-[760px]:w-[min(100%-28px,700px)]">
-    <!-- Header -->
+  <main id="main-content" class="mx-auto w-[min(1040px,calc(100%-48px))] max-md:w-[min(100%-28px,700px)]">
     <header class="flex min-h-18 items-center justify-between gap-5 border-b border-line max-sm:min-h-15">
       <a class="font-serif text-2xl tracking-tight" href="/" transition:name="site-title">
         {SITE_TITLE}
@@ -40,7 +39,6 @@ const padNumber = (num: number) => String(num).padStart(2, '0')
       <ThemeToggle />
     </header>
 
-    <!-- Hero Section -->
     <section class="grid grid-cols-1 gap-6 md:grid-cols-3 items-end md:gap-20 pt-19 pb-10 md:pb-13">
       <div class="col-span-2">
         <p class="mb-3 text-tiny uppercase tracking-widest text-soft">Notes / field journal</p>
@@ -48,13 +46,12 @@ const padNumber = (num: number) => String(num).padStart(2, '0')
           Things I learn while building software.
         </h1>
       </div>
-      <p class="mb-1 col-span-1 max-w-[320px] text-[13px] leading-[1.75] text-muted">
+      <p class="mb-1 col-span-1 max-w-80 text-[13px] leading-[1.75] text-muted">
         A small collection of practical notes on React, TypeScript, routing, databases, product work, and the odd
         problem that takes longer than it should.
       </p>
     </section>
 
-    <!-- Blog Posts List -->
     <section
       class="border-t border-line-strong"
       aria-label={SECTION_LABELS.header}
@@ -66,16 +63,14 @@ const padNumber = (num: number) => String(num).padStart(2, '0')
 
       {posts.map((post, index) => (
         <a
-          class="block border-t border-line py-7 transition-[padding-left] duration-200 motion-reduce:transition-none hover:pl-3 max-[760px]:hover:pl-0"
+          class="block border-t border-line py-7 transition-[padding-left] duration-200 motion-reduce:transition-none hover:pl-3 max-md:hover:pl-0"
           href={`/blog/${post.id}/`}
           data-astro-prefetch>
-          <!-- Meta row: index + date -->
           <div class="flex justify-between gap-4 text-[10px] text-soft">
             <span>{padNumber(index + 1)}</span>
             <span>{formatDate(post.data.date)}</span>
           </div>
 
-          <!-- Content -->
           <div class="pt-4 pb-5">
             <h2
               class="mb-2 max-w-170 font-serif sm:text-[clamp(30px,4vw,42px)] font-normal leading-[1.04] tracking-tighter text-3xl"
@@ -85,7 +80,6 @@ const padNumber = (num: number) => String(num).padStart(2, '0')
             <p class="max-w-155 text-[13px] leading-[1.7] text-muted">{post.data.description}</p>
           </div>
 
-          <!-- Footer: stack + call to action -->
           <div class="sm:flex justify-between sm:gap-4 text-[10px] text-muted grid gap-2">
             <span>{post.data.stack}</span>
             <span class="text-text">Read note ↗</span>
@@ -94,7 +88,6 @@ const padNumber = (num: number) => String(num).padStart(2, '0')
       ))}
     </section>
 
-    <!-- More Coming Section -->
     <section class="mt-8 border-y border-line py-5.5 text-xs leading-[1.7] text-muted">
       <p class="max-w-155">
         <span class="mr-2 text-text">{SECTION_LABELS.footer}</span>
@@ -102,7 +95,6 @@ const padNumber = (num: number) => String(num).padStart(2, '0')
       </p>
     </section>
 
-    <!-- Footer -->
     <Footer linkHref="/" linkLabel="Back to portfolio ↑" />
   </main>
 </Layout>

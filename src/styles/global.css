@@ -33,8 +33,6 @@ html[data-theme='dark'] {
 }
 
 @theme {
-  --breakpoint-md: 900px;
-  --breakpoint-sm: 520px;
   --text-tiny: 11px;
 }
 
@@ -175,7 +173,7 @@ html[data-theme-switching]::view-transition-new(root) {
   .article-diagram small {
     @apply text-[10px] leading-[1.4] text-muted;
   }
-  @media (max-width: 760px) {
+  @media (width < 48rem) {
     .article-diagram {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
