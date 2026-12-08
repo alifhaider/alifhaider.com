@@ -1,13 +1,23 @@
 ---
 import { type CollectionEntry, getCollection, render } from 'astro:content'
-import TableOfContents from '../../components/blog/TableOfContents.astro'
-import Footer from '../../components/sections/Footer.astro'
+import Footer from '../../components/Footer.astro'
 import ThemeToggle from '../../components/ThemeToggle.astro'
 import Layout from '../../layouts/Layout.astro'
 import { blogPageTransition } from '../../lib/transitions'
 
 interface Props {
   post: CollectionEntry<'blog'>
+}
+
+interface Heading {
+  depth: number
+  slug: string
+  text: string
+}
+
+interface TocItem extends Heading {
+  number: string
+  nested: boolean
 }
 
 export async function getStaticPaths() {
@@ -22,7 +32,7 @@ export async function getStaticPaths() {
 const { post } = Astro.props
 const { Content, headings } = await render(post)
 
-const { title, description, date, tags, readTime, project, projectHref } = post.data
+const { title, description, date, tags, readTime, project, projectHref, image } = post.data
 
 const publishedDate = date.toISOString().slice(0, 10)
 
@@ -32,9 +42,40 @@ const dateString = new Intl.DateTimeFormat('en-US', {
   year: 'numeric',
   timeZone: 'UTC',
 }).format(date)
+
+// Number the article's h2/h3 headings for the "On this page" navigation.
+const tocItems: TocItem[] = []
+
+let sectionIndex = 0
+let subsectionIndex = 0
+
+for (const heading of headings) {
+  if (heading.depth === 2) {
+    sectionIndex += 1
+    subsectionIndex = 0
+
+    tocItems.push({
+      ...heading,
+      number: String(sectionIndex).padStart(2, '0'),
+      nested: false,
+    })
+
+    continue
+  }
+
+  if (heading.depth === 3 && sectionIndex > 0) {
+    subsectionIndex += 1
+
+    tocItems.push({
+      ...heading,
+      number: `${String(sectionIndex).padStart(2, '0')}.${subsectionIndex}`,
+      nested: true,
+    })
+  }
+}
 ---
 
-<Layout title={`${title} — Alif Haider`} description={description}>
+<Layout title={`${title} — Alif Haider`} description={description} image={image}>
   <div class="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
     <header class="flex min-h-18 items-center justify-between gap-5 border-b border-line sm:min-h-16">
       <a class="font-serif text-2xl tracking-tight" href="/" transition:name="site-title">
@@ -93,7 +134,35 @@ const dateString = new Intl.DateTimeFormat('en-US', {
 
         <div class="mx-auto mt-16 grid max-w-5xl grid-cols-[190px_minmax(0,1fr)] gap-14 max-lg:grid-cols-1 max-lg:gap-8">
           <aside class="lg:sticky lg:top-8 lg:max-h-[calc(100vh-4rem)] lg:self-start lg:overflow-y-auto">
-            <TableOfContents headings={headings} />
+            {tocItems.length > 0 && (
+              <nav class="text-xs leading-normal" aria-labelledby="on-this-page" data-toc>
+                <p id="on-this-page" class="mb-3 text-[10px] font-medium uppercase tracking-[0.12em] text-soft">
+                  On this page
+                </p>
+
+                <ol class="border-t border-line">
+                  {tocItems.map((item) => (
+                    <li class="border-b border-line">
+                      <a
+                        class:list={[
+                          'toc-link group grid grid-cols-[2.25rem_minmax(0,1fr)] items-baseline gap-2 py-2.5 text-soft transition-colors hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current aria-[current=location]:text-text',
+                          item.nested && 'pl-4',
+                        ]}
+                        href={`#${item.slug}`}
+                        data-toc-link={item.slug}>
+                        <span
+                          aria-hidden="true"
+                          class="toc-number text-[10px] tabular-nums text-soft transition-colors group-hover:text-text group-aria-[current=location]:text-text">
+                          {item.number}
+                        </span>
+
+                        <span>{item.text}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </nav>
+            )}
 
             {tags.length > 0 && (
               <div class="mt-8 border-t border-line pt-4">
@@ -118,3 +187,119 @@ const dateString = new Intl.DateTimeFormat('en-US', {
     <Footer linkHref="/blog/" linkLabel="More notes →" />
   </div>
 </Layout>
+
+<script>
+  const ACTIVATION_OFFSET = 140
+
+  type Cleanup = () => void
+
+  let cleanup: Cleanup | undefined
+
+  const initTableOfContents = () => {
+    cleanup?.()
+
+    const toc = document.querySelector<HTMLElement>('[data-toc]')
+
+    if (!toc) return
+
+    const links = Array.from(toc.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'))
+
+    const entries = links.flatMap((link) => {
+      const id = link.dataset.tocLink
+
+      if (!id) return []
+
+      const section = document.getElementById(id)
+
+      return section ? [{ link, section }] : []
+    })
+
+    if (entries.length === 0) return
+
+    let activeId = ''
+    let activeLink: HTMLAnchorElement | undefined
+    let frame: number | undefined
+    let disposed = false
+
+    const setActive = (id: string) => {
+      if (id === activeId) return
+
+      activeId = id
+
+      activeLink?.removeAttribute('aria-current')
+
+      activeLink = entries.find(({ section }) => section.id === id)?.link
+
+      activeLink?.setAttribute('aria-current', 'location')
+    }
+
+    const update = () => {
+      frame = undefined
+
+      const { documentElement } = document
+
+      const atBottom = window.innerHeight + window.scrollY >= documentElement.scrollHeight - 2
+
+      if (atBottom) {
+        setActive(entries[entries.length - 1].section.id)
+
+        return
+      }
+
+      let currentId = entries[0].section.id
+
+      for (const { section } of entries) {
+        if (section.getBoundingClientRect().top > ACTIVATION_OFFSET) {
+          break
+        }
+
+        currentId = section.id
+      }
+
+      setActive(currentId)
+    }
+
+    const scheduleUpdate = () => {
+      if (disposed || frame !== undefined) return
+
+      frame = window.requestAnimationFrame(update)
+    }
+
+    window.addEventListener('scroll', scheduleUpdate, { passive: true })
+    window.addEventListener('resize', scheduleUpdate)
+    window.addEventListener('hashchange', scheduleUpdate)
+
+    // Recalculate when article content changes size, such as when images load.
+    const article = toc.closest('article')
+
+    let resizeObserver: ResizeObserver | undefined
+
+    if (typeof ResizeObserver !== 'undefined' && article) {
+      resizeObserver = new ResizeObserver(scheduleUpdate)
+      resizeObserver.observe(article)
+    }
+
+    cleanup = () => {
+      disposed = true
+
+      if (frame !== undefined) {
+        window.cancelAnimationFrame(frame)
+        frame = undefined
+      }
+
+      window.removeEventListener('scroll', scheduleUpdate)
+      window.removeEventListener('resize', scheduleUpdate)
+      window.removeEventListener('hashchange', scheduleUpdate)
+
+      resizeObserver?.disconnect()
+
+      cleanup = undefined
+    }
+
+    scheduleUpdate()
+  }
+
+  document.addEventListener('astro:before-swap', () => cleanup?.())
+
+  document.addEventListener('astro:page-load', initTableOfContents)
+</script>

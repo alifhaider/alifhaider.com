@@ -13,6 +13,7 @@ const blog = defineCollection({
     stack: z.string().default(''),
     project: z.string().optional(),
     projectHref: z.string().optional(),
+    image: z.string().optional(),
   }),
 })
 

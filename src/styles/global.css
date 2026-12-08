@@ -200,3 +200,19 @@ html[data-theme-switching]::view-transition-new(root) {
 .toc-link[aria-current='location'] .toc-number {
   color: var(--text);
 }
+
+/*
+  The base-layer reduced-motion block above is overridden by Tailwind's
+  utility transition durations. This unlayered rule keeps the project-row
+  interaction completely still when the visitor asks for reduced motion.
+*/
+@media (prefers-reduced-motion: reduce) {
+  [data-project-row],
+  [data-project-row] *,
+  [data-project-row]::before,
+  [data-project-row] *::before,
+  [data-project-row] *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

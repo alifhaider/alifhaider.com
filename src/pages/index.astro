@@ -1,11 +1,20 @@
 ---
-import AboutSection from '../components/sections/AboutSection.astro'
-import ContactSection from '../components/sections/ContactSection.astro'
-import Footer from '../components/sections/Footer.astro'
-import Hero from '../components/sections/Hero.astro'
-import WorkSection from '../components/sections/WorkSection.astro'
+import Footer from '../components/Footer.astro'
 import ThemeToggle from '../components/ThemeToggle.astro'
 import Layout from '../layouts/Layout.astro'
+
+type Project = {
+  title: string
+  description: string
+  image: string
+  href: string | null
+  period: {
+    start: string
+    end?: string
+  }
+  category: string
+  stack: string[]
+}
 
 const SOCIAL_LINKS = [
   {
@@ -22,6 +31,68 @@ const NAV_LINKS = [
   { label: 'About', href: '#about' },
   { label: 'Blog', href: '/blog/' },
 ]
+
+const projects: Project[] = [
+  {
+    title: 'WebSec',
+    description: 'Subscription billing and account management for customer-facing services.',
+    image: '/images/projects/websec.webp',
+    href: 'https://customers.websec.net/',
+    period: { start: '2026' },
+    category: 'SaaS',
+    stack: ['React', 'Prisma', 'SQLite'],
+  },
+  {
+    title: 'Generative Studio',
+    description: 'An AI workspace for generating images and videos across multiple models.',
+    image: '/images/projects/generative-studio.webp',
+    href: null,
+    period: { start: '2026' },
+    category: 'Creative tools',
+    stack: ['Next.js', 'Prisma', 'PostgreSQL'],
+  },
+  {
+    title: 'Nulandia Admin',
+    description: 'Tools for managing a game world, its content, and the people behind it.',
+    image: '/images/projects/nulandia.webp',
+    href: 'https://admin.nulandia.com/',
+    period: { start: '2025' },
+    category: 'Gaming',
+    stack: ['React', 'TypeScript'],
+  },
+  {
+    title: 'HydePenthouse',
+    description: 'A booking platform for premium accommodation across multiple domains.',
+    image: '/images/projects/hydepenthouse.webp',
+    href: 'https://hydepenthouses.abodems.com/',
+    period: { start: '2024' },
+    category: 'Hospitality',
+    stack: ['Remix', 'Prisma'],
+  },
+  {
+    title: 'Definya',
+    description: 'An MMORPG with real-time features and supporting backend systems.',
+    image: '/images/projects/definya.webp',
+    href: 'https://play.definya.com/',
+    period: { start: '2024' },
+    category: 'MMORPG',
+    stack: ['React', 'MongoDB', 'Redis', 'WebSockets'],
+  },
+]
+
+const rows = projects.map((project) => {
+  const projectURL = project.href && project.href !== '#' ? new URL(project.href, Astro.url) : null
+  const href = projectURL && ['http:', 'https:'].includes(projectURL.protocol) ? projectURL.href : undefined
+
+  return {
+    project,
+    Tag: href ? ('a' as const) : ('div' as const),
+    href,
+    isExternal: Boolean(href && projectURL && projectURL.origin !== Astro.url.origin),
+    period: project.period.end ? `${project.period.start} — ${project.period.end}` : project.period.start,
+    stackLabel: project.stack.join(' · '),
+  }
+})
 ---
 
 <Layout>
@@ -45,7 +116,7 @@ const NAV_LINKS = [
       </p>
 
       <nav
-        class="mt-9 grid gap-2.5 text-sm max-lg:col-span-2 max-lg:mt-2.5 max-lg:flex max-lg:gap-5 max-sm:order-2 max-sm:mt-1"
+        class="mt-9 grid gap-2.5 text-sm max-lg:col-span-2 max-lg:mt-2.5 max-lg:flex max-lg:gap-5 max-sm:col-span-1 max-sm:order-2 max-sm:mt-1"
         aria-label="Primary navigation">
         {NAV_LINKS.map(({ label, href }) => (
           <a class="link w-fit" href={href}>
@@ -54,7 +125,7 @@ const NAV_LINKS = [
         ))}
       </nav>
 
-      <div class="mt-auto max-lg:col-span-2 max-lg:m-0 max-lg:flex max-lg:items-center max-lg:justify-between max-lg:gap-5 max-sm:order-3">
+      <div class="mt-auto max-lg:col-span-2 max-lg:m-0 max-lg:flex max-lg:items-center max-lg:justify-between max-lg:gap-5 max-sm:col-span-1 max-sm:order-3">
         <div class="flex max-w-52 flex-wrap gap-x-3.5 gap-y-2 max-lg:max-w-none max-sm:gap-x-3 max-sm:gap-y-1.5">
           {SOCIAL_LINKS.map(({ label, href }) => (
             <a class="link text-xs text-muted" href={href} target="_blank" rel="noreferrer">
@@ -83,15 +154,258 @@ const NAV_LINKS = [
       </div>
     </header>
     <main id="main-content" class="min-w-0">
-      <Hero />
+      <section id="top" class="border-b border-line py-20 max-lg:py-14">
+        <p class="mb-5 text-xs tracking-[0.02em] text-soft">Hi, I'm Alif.</p>
 
-      <WorkSection />
+        <h1 class="max-w-175 font-serif text-[clamp(3rem,7vw,4.875rem)] font-normal leading-[0.96] max-sm:text-5xl">
+          I build web applications
+        </h1>
 
-      <AboutSection />
+        <div class="mt-8 grid grid-cols-[minmax(0,1fr)_240px] items-start gap-13 max-lg:grid-cols-1 max-lg:gap-7">
+          <p class="max-w-155 text-sm leading-7 text-muted">
+            Most of my work is building interfaces with React, and the parts behind them — APIs, databases, realtime
+            features, background jobs, and getting everything running in production.
+          </p>
 
-      <ContactSection />
+          <div class="border-l text-xs leading-normal text-muted border-line-strong pl-4.5 space-y-4 max-lg:max-w-105">
+            <p>
+              <span class="mb-1 block text-[10px] uppercase tracking-widest text-text">Lately</span>
+              Building full-stack applications with JavaScript and TypeScript — React, Next.js, React Router, Remix,
+              Node.js, Prisma, Drizzle and more.
+            </p>
+
+            <p>
+              <span class="mb-1 block text-[10px] uppercase tracking-widest text-text">Usually</span>
+              Working remotely with small teams and clients.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="work" aria-labelledby="work-heading" class="pt-14">
+        <div class="mb-3 flex items-center justify-between">
+          <h2 id="work-heading" class="text-sm font-semibold tracking-[0.01em]">
+            Things I've built
+          </h2>
+
+          <span class="text-[10px] uppercase tracking-[0.12em] text-soft">
+            {String(projects.length).padStart(2, '0')} projects
+          </span>
+        </div>
+
+        <ul class="m-0 list-none border-t border-line p-0">
+          {rows.map(({ project, Tag, href, isExternal, period, stackLabel }) => (
+            <li>
+              <Tag
+                class:list={[
+                  'project-row group relative grid items-center',
+                  'grid-cols-[76px_minmax(0,1fr)_24px]',
+                  'gap-3 py-2 border-b border-line',
+                  'sm:grid-cols-[104px_minmax(0,1fr)_26px]',
+                  'sm:gap-4 sm:py-2.5',
+                  'lg:grid-cols-[116px_minmax(0,1fr)_28px]',
+                  'lg:gap-5',
+                  'transition-colors duration-200',
+                  href && 'cursor-pointer hover:bg-surface/30 focus-visible:bg-surface/30',
+                  'focus-visible:outline-none',
+                  'before:absolute before:inset-y-2 before:left-0 before:w-px',
+                  'before:origin-center before:scale-y-0 before:bg-text/60',
+                  'before:transition-transform before:duration-300',
+                  href && 'hover:before:scale-y-100 focus-visible:before:scale-y-100',
+                  'motion-reduce:transition-none',
+                ]}
+                data-project-row
+                href={href}
+                target={isExternal ? '_blank' : undefined}
+                rel={isExternal ? 'noopener noreferrer' : undefined}>
+                <!-- Screenshot -->
+                <div class="project-thumbnail relative aspect-16/10 overflow-hidden border border-line bg-surface">
+                  <img
+                    src={project.image}
+                    alt=""
+                    width="1200"
+                    height="750"
+                    loading="lazy"
+                    decoding="async"
+                    class:list={[
+                      'size-full object-cover',
+                      'transition-transform duration-450 ease-[cubic-bezier(0.22,1,0.36,1)]',
+                      href && 'group-hover:scale-[1.035] group-focus-visible:scale-[1.035]',
+                      'motion-reduce:transition-none',
+                    ]}
+                  />
+                </div>
+
+                <!-- Project information -->
+                <div class="min-w-0">
+                  <div class="flex min-w-0 items-baseline justify-between gap-3">
+                    <h3 class="truncate text-sm font-medium tracking-[-0.015em]">
+                      <span
+                        class:list={[
+                          'inline-block max-w-full truncate',
+                          'transition-[transform,color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
+                          href && 'group-hover:translate-x-0.5 group-focus-visible:translate-x-0.5',
+                          'motion-reduce:transition-none',
+                        ]}>
+                        {project.title}
+                      </span>
+                    </h3>
+
+                    <span class="shrink-0 text-[10px] tabular-nums text-soft">{period}</span>
+                  </div>
+
+                  <p class="mt-1 truncate text-tiny leading-normal text-muted sm:text-xs">{project.description}</p>
+
+                  <div class="mt-1 flex min-w-0 items-center gap-2 text-[10px] leading-normal text-soft">
+                    <span class="truncate">{stackLabel}</span>
+
+                    <span class="hidden shrink-0 sm:inline" aria-hidden="true">
+                      ·
+                    </span>
+
+                    <span class="hidden shrink-0 uppercase tracking-[0.08em] sm:inline">{project.category}</span>
+                  </div>
+                </div>
+
+                <!-- Minimal directional indicator -->
+                {href && (
+                  <span
+                    class="relative grid size-6 place-items-center justify-self-end
+                      rounded-full border border-transparent
+                      text-soft
+                      transition-[background-color,border-color,color]
+                      duration-300
+                      group-hover:border-line-strong
+                      group-hover:bg-surface
+                      group-hover:text-text
+                      group-focus-visible:border-line-strong
+                      group-focus-visible:text-text
+                      sm:size-7"
+                    aria-hidden="true">
+                    <span
+                      class="text-sm leading-none
+                        transition-transform duration-300
+                        ease-[cubic-bezier(0.22,1,0.36,1)]
+                        group-hover:translate-x-0.5
+                        group-hover:-translate-y-0.5
+                        group-focus-visible:translate-x-0.5
+                        group-focus-visible:-translate-y-0.5">
+                      ↗
+                    </span>
+                  </span>
+                )}
+              </Tag>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section id="about" class="border-t border-line pt-16">
+        <div class="section-heading">
+          <h2 class="text-sm font-semibold tracking-[0.01em]">About</h2>
+
+          <span class="text-xs text-soft">A little context</span>
+        </div>
+
+        <div class="max-w-9/10 space-y-5 pt-6 text-sm leading-7 text-muted">
+          <p>
+            I started out doing only frontend work with React, and I cared a lot about making things look and feel
+            right. But I kept getting curious about what was happening underneath, so I gradually moved down the stack —
+            learning the database, the jobs running in the background, the payment flows, the deployment. I followed
+            <a
+              class="link mx-1 text-text whitespace-nowrap"
+              href="https://kentcdodds.com"
+              target="_blank"
+              rel="noreferrer">
+              Kent C. Dodds ↗
+            </a>
+            closely through that stretch, and that's how I ended up full-stack, working across a product instead of
+            staying inside one layer.
+          </p>
+
+          <p>
+            What I enjoy most is being able to pick up whichever layer of a product needs attention — keeping the
+            codebase easy to reason about and building things that hold up in production, not just in a demo. At the end
+            of it, I just like building things and understanding enough of the system to make them work properly.
+          </p>
+        </div>
+      </section>
+
+      <section id="contact" class="mt-6 border-b border-line py-16">
+        <p class="mb-5 text-xs tracking-[0.02em] text-soft">Working on something interesting?</p>
+
+        <h2 class="mb-6 max-w-135 font-serif text-[clamp(2.125rem,5vw,3.25rem)] font-normal leading-none tracking-[-0.045em]">
+          Let's talk about it.
+        </h2>
+
+        <div class="mt-9 max-w-sm">
+          <a
+            class="group flex items-center justify-between gap-5 border-b border-line-strong pb-3.5 transition-colors hover:border-text focus-visible:border-text focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-text"
+            href="https://cal.com/alifhaider/30min"
+            target="_blank"
+            rel="noreferrer">
+            <span class="font-serif text-[26px] leading-none tracking-[-0.035em] text-text">Book a 30-minute call</span>
+            <span class="arrow-shift" aria-hidden="true">
+              ↗
+            </span>
+          </a>
+
+          <p class="mt-3.5 text-xs text-muted">
+            Prefer email?{' '}
+            <a class="link text-sm" href="mailto:alifhaider57@gmail.com">
+              alifhaider57@gmail.com
+            </a>
+          </p>
+        </div>
+
+        <div class="mt-8 max-w-sm border-t border-line pt-4">
+          <div class="flex items-end justify-between gap-6">
+            <div>
+              <p class="text-xs text-text">Résumé</p>
+
+              <p class="mt-1 text-xs leading-5 text-muted">Experience, projects & contact details</p>
+            </div>
+
+            <a
+              class="shrink-0 text-xs text-text underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-text focus-visible:outline-none focus-visible:decoration-text"
+              href="/alif-haider-resume.pdf"
+              download="Alif-Haider-Resume.pdf">
+              Download ↘
+            </a>
+          </div>
+        </div>
+      </section>
 
       <Footer />
     </main>
   </div>
 </Layout>
+
+<style>
+  /*
+    Diagonal light sweep across the thumbnail. The ::after sits above the image
+    and is clipped by the thumbnail's overflow, so only the image is affected.
+  */
+  .project-thumbnail::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+
+    background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.14) 50%, transparent 70%);
+
+    transform: translateX(-120%);
+    transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  a.project-row:hover .project-thumbnail::after,
+  a.project-row:focus-visible .project-thumbnail::after {
+    transform: translateX(120%);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .project-thumbnail::after {
+      display: none;
+    }
+  }
+</style>
