@@ -1,15 +1,5 @@
 @import 'tailwindcss';
 
-/* Ignore legacy backup of the old Remix homepage — it is not part of the site. */
-@source not "../../homepage-backup.txt";
-
-/*
-  Design tokens (portfolio concept v7).
-  Colors swap on <html data-theme="dark">; utilities map to these via
-  @theme inline so `bg-bg`, `text-muted`, `border-line` etc. react to the
-  current theme at runtime.
-*/
-
 :root {
   --bg: #f6f5f2;
   --surface: #eceae5;
@@ -36,6 +26,20 @@ html[data-theme='dark'] {
   --text-micro: 10px;
   --text-tiny: 11px;
   --text-small: 13px;
+
+  --tracking-label: 0.12em;
+  --tracking-heading: 0.01em;
+  --tracking-subtle: 0.02em;
+  --tracking-display: -0.035em;
+
+  --leading-display: 0.96;
+  --leading-body: 1.7;
+
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@utility transition-left {
+  transition-property: left;
 }
 
 @theme inline {
@@ -96,18 +100,28 @@ html[data-theme-switching]::view-transition-new(root) {
   body {
     @apply bg-bg font-sans text-text antialiased;
   }
-  @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
-    }
-    *,
-    ::before,
-    ::after {
-      animation-duration: 0.01ms;
-      animation-iteration-count: 1;
-      transition-duration: 0.01ms;
-      scroll-behavior: auto;
-    }
+}
+
+/*
+  Global reduced-motion fallback. This stays unlayered (and uses !important)
+  so Tailwind's utility transition durations cannot override it.
+*/
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+    transition-duration: 0.01ms;
+    scroll-behavior: auto;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0.01ms;
   }
 }
 
@@ -120,7 +134,7 @@ html[data-theme-switching]::view-transition-new(root) {
     @apply transition-colors hover:text-text;
   }
   .arrow-shift {
-    @apply text-sm text-soft transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-focus-visible:-translate-y-0.5 group-focus-visible:translate-x-0.5 motion-reduce:transition-none;
+    @apply text-sm text-soft transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-focus-visible:-translate-y-0.5 group-focus-visible:translate-x-0.5;
   }
   .section-heading {
     @apply flex items-baseline justify-between gap-5 border-b border-line-strong pb-3.5 max-sm:pb-2.5;
@@ -135,7 +149,7 @@ html[data-theme-switching]::view-transition-new(root) {
     @apply mb-5 text-[15px] leading-[1.9] text-muted;
   }
   .article-body h2 {
-    @apply mb-4 mt-13.5 font-serif text-[34px] font-normal leading-[1.05] tracking-[-0.035em];
+    @apply mb-4 mt-13.5 font-serif text-[34px] font-normal leading-[1.05] tracking-display;
   }
   .article-body pre {
     @apply my-8 overflow-x-auto border border-line bg-surface p-[18px_20px] text-text;
@@ -151,17 +165,16 @@ html[data-theme-switching]::view-transition-new(root) {
     font: inherit;
   }
   .article-body blockquote {
-    @apply my-9.5 border-l-2 border-text py-[3px] pl-[22px] font-serif text-[28px] leading-[1.25] tracking-[-0.025em] text-text;
+    @apply my-9.5 border-l-2 border-text py-0.75 pl-5.5 font-serif text-3xl leading-tight tracking-tight text-text;
   }
 
-  /* Layered diagram embedded in articles (raw HTML in MDX) */
   .article-diagram {
     @apply my-[36px_46px] grid grid-cols-4;
     border-top: 1px solid var(--line-strong);
     border-bottom: 1px solid var(--line);
   }
   .article-diagram > div {
-    @apply flex min-h-[128px] flex-col justify-between border-r border-line p-[17px_14px];
+    @apply flex min-h-32 flex-col justify-between border-r border-line p-[17px_14px];
   }
   .article-diagram > div:last-child {
     @apply border-r-0;
@@ -170,7 +183,7 @@ html[data-theme-switching]::view-transition-new(root) {
     @apply text-[9px] text-soft;
   }
   .article-diagram b {
-    @apply font-serif text-[22px] font-normal tracking-[-0.02em];
+    @apply font-serif text-2xl font-normal tracking-subtle;
   }
   .article-diagram small {
     @apply text-micro leading-[1.4] text-muted;
@@ -189,10 +202,6 @@ html[data-theme-switching]::view-transition-new(root) {
   }
 }
 
-/*
-  Current "On this page" item. This sits outside the components layer so it
-  wins over the text-soft utility applied to the link.
-*/
 .toc-link[aria-current='location'] {
   color: var(--text);
   font-weight: 500;
@@ -201,20 +210,4 @@ html[data-theme-switching]::view-transition-new(root) {
 
 .toc-link[aria-current='location'] .toc-number {
   color: var(--text);
-}
-
-/*
-  The base-layer reduced-motion block above is overridden by Tailwind's
-  utility transition durations. This unlayered rule keeps the project-row
-  interaction completely still when the visitor asks for reduced motion.
-*/
-@media (prefers-reduced-motion: reduce) {
-  [data-project-row],
-  [data-project-row] *,
-  [data-project-row]::before,
-  [data-project-row] *::before,
-  [data-project-row] *::after {
-    transition: none;
-    animation: none;
-  }
 }

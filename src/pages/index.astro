@@ -132,9 +132,9 @@ const projects = [
     </header>
     <main id="main-content" class="min-w-0 flex-1">
       <section id="top" class="border-b border-line py-20 max-lg:py-14">
-        <p class="mb-5 text-xs tracking-[0.02em] text-soft">Hi, I'm Alif.</p>
+        <p class="mb-5 text-xs tracking-subtle text-soft">Hi, I'm Alif.</p>
 
-        <h1 class="max-w-175 font-serif text-[clamp(3rem,7vw,4.875rem)] font-normal leading-[0.96] max-sm:text-5xl">
+        <h1 class="max-w-175 font-serif text-[clamp(3rem,7vw,4.875rem)] font-normal leading-display max-sm:text-5xl">
           I build web applications
         </h1>
 
@@ -161,11 +161,11 @@ const projects = [
 
       <section id="work" aria-labelledby="work-heading" class="pt-14">
         <div class="mb-3 flex items-center justify-between">
-          <h2 id="work-heading" class="text-sm font-semibold tracking-[0.01em]">
+          <h2 id="work-heading" class="text-sm font-semibold tracking-heading">
             Selected work
           </h2>
 
-          <span class="text-micro uppercase tracking-[0.12em] text-soft">
+          <span class="text-micro uppercase tracking-label text-soft">
             {String(projects.length).padStart(2, '0')} projects
           </span>
         </div>
@@ -174,8 +174,7 @@ const projects = [
           {projects.map(({ title, description, image, href, year, category, stack }) => (
             <li>
               <a
-                class="project-row group flex cursor-pointer items-center gap-3 border-b border-line py-2 transition-colors duration-200 hover:bg-surface/30 focus-visible:bg-surface/30 focus-visible:outline-none sm:gap-4 sm:py-2.5 lg:gap-5 motion-reduce:transition-none"
-                data-project-row
+                class="project-row group flex cursor-pointer items-center gap-3 border-b border-line py-2 transition-colors duration-200 hover:bg-surface/30 focus-visible:bg-surface/30 focus-visible:outline-none sm:gap-4 sm:py-2.5 lg:gap-5"
                 href={href}
                 target="_blank"
                 rel="noopener noreferrer">
@@ -187,13 +186,13 @@ const projects = [
                     height="750"
                     loading="lazy"
                     decoding="async"
-                    class="size-full object-cover transition-transform duration-450 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.035] group-focus-visible:scale-[1.035] motion-reduce:transition-none"
+                    class="size-full object-cover transition-transform duration-450 ease-out-quint group-hover:scale-[1.035] group-focus-visible:scale-[1.035]"
                   />
                 </div>
 
                 <div class="min-w-0 flex-1">
                   <div class="flex min-w-0 items-baseline justify-between gap-3">
-                    <h3 class="min-w-0 truncate text-sm font-medium tracking-[-0.015em] transition-[transform,color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-focus-visible:translate-x-0.5 motion-reduce:transition-none">
+                    <h3 class="min-w-0 truncate text-sm font-medium tracking-[-0.015em] transition-[transform,color] duration-300 ease-out-quint group-hover:translate-x-0.5 group-focus-visible:translate-x-0.5">
                       {title}
                     </h3>
 
@@ -222,7 +221,7 @@ const projects = [
                   <span
                     class="text-sm leading-none
                       transition-transform duration-300
-                      ease-[cubic-bezier(0.22,1,0.36,1)]
+                      ease-out-quint
                       group-hover:translate-x-0.5
                       group-hover:-translate-y-0.5
                       group-focus-visible:translate-x-0.5
@@ -238,7 +237,7 @@ const projects = [
 
       <section id="about" class="border-t border-line pt-16">
         <div class="section-heading">
-          <h2 class="text-sm font-semibold tracking-[0.01em]">About</h2>
+          <h2 class="text-sm font-semibold tracking-heading">About</h2>
 
           <span class="text-xs text-soft">A little context</span>
         </div>
@@ -268,7 +267,7 @@ const projects = [
       </section>
 
       <section id="contact" class="mt-6 border-b border-line py-16">
-        <p class="mb-5 text-xs tracking-[0.02em] text-soft">Working on something interesting?</p>
+        <p class="mb-5 text-xs tracking-subtle text-soft">Working on something interesting?</p>
 
         <h2 class="mb-6 max-w-135 font-serif text-[clamp(2.125rem,5vw,3.25rem)] font-normal leading-none tracking-[-0.045em]">
           Let's talk about it.
@@ -280,7 +279,7 @@ const projects = [
             href="https://cal.com/alifhaider/30min"
             target="_blank"
             rel="noreferrer">
-            <span class="font-serif text-[26px] leading-none tracking-[-0.035em] text-text">Book a 30-minute call</span>
+            <span class="font-serif text-[26px] leading-none tracking-display text-text">Book a 30-minute call</span>
             <span class="arrow-shift" aria-hidden="true">
               ↗
             </span>

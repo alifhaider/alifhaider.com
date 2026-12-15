@@ -21,7 +21,7 @@ const dateFormatter = new Intl.DateTimeFormat('en-US', {
 const formatNumber = (value: number) => String(value).padStart(2, '0')
 
 const leftNudge =
-  'transition-[translate] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:md:group-hover:translate-x-1 motion-safe:md:group-focus-visible:translate-x-1'
+  'transition-[translate] duration-300 ease-out-quint motion-safe:md:group-hover:translate-x-1 motion-safe:md:group-focus-visible:translate-x-1'
 ---
 
 <Layout title={`Blog — ${SITE_TITLE}`} description={BLOG_DESCRIPTION}>
@@ -38,7 +38,7 @@ const leftNudge =
       <div class="md:col-span-2">
         <p class="mb-3 text-tiny uppercase tracking-widest text-soft">Notes / field journal</p>
 
-        <h1 class="max-w-170 font-serif text-5xl font-normal leading-[0.96] tracking-tighter sm:text-[clamp(48px,7vw,76px)]">
+        <h1 class="max-w-170 font-serif text-5xl font-normal leading-display tracking-tighter sm:text-[clamp(48px,7vw,76px)]">
           Things I learn while building software.
         </h1>
       </div>
@@ -57,14 +57,14 @@ const leftNudge =
 
       {posts.map((post, index) => (
         <a
-          class="group relative block border-t border-line py-7 transition-colors duration-300 hover:bg-surface/30 focus-visible:bg-surface/30 motion-reduce:transition-none"
+          class="group relative block border-t border-line py-7 transition-colors duration-300 hover:bg-surface/30 focus-visible:bg-surface/30"
           href={`/blog/${post.id}/`}
           data-astro-prefetch>
           <span
             aria-hidden="true"
-            class="pointer-events-none absolute -top-px left-0 h-px w-full origin-left scale-x-0 bg-text transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100 group-focus-visible:scale-x-100 motion-reduce:transition-none"></span>
+            class="pointer-events-none absolute -top-px left-0 h-px w-full origin-left scale-x-0 bg-text transition-transform duration-300 ease-out-quint group-hover:scale-x-100 group-focus-visible:scale-x-100"></span>
 
-          <div class="flex justify-between gap-4 text-micro text-soft transition-colors duration-300 group-focus-visible:text-text group-hover:text-text motion-reduce:transition-none">
+          <div class="flex justify-between gap-4 text-micro text-soft transition-colors duration-300 group-focus-visible:text-text group-hover:text-text">
             <span class={leftNudge}>{formatNumber(index + 1)}</span>
             <time datetime={post.data.date.toISOString()}>{dateFormatter.format(post.data.date)}</time>
           </div>
@@ -76,10 +76,10 @@ const leftNudge =
               {post.data.title}
             </h2>
 
-            <p class={`${leftNudge} max-w-155 text-small leading-[1.7] text-muted`}>{post.data.description}</p>
+            <p class={`${leftNudge} max-w-155 text-small leading-body text-muted`}>{post.data.description}</p>
           </div>
 
-          <div class="grid gap-2 text-micro text-muted transition-colors duration-300 group-focus-visible:text-text group-hover:text-text motion-reduce:transition-none sm:flex sm:justify-between sm:gap-4">
+          <div class="grid gap-2 text-micro text-muted transition-colors duration-300 group-focus-visible:text-text group-hover:text-text sm:flex sm:justify-between sm:gap-4">
             <span class={leftNudge}>{post.data.stack}</span>
             <span>
               Read note
@@ -92,7 +92,7 @@ const leftNudge =
       ))}
     </section>
 
-    <section class="mt-8 border-y border-line py-5.5 text-xs leading-[1.7] text-muted">
+    <section class="mt-8 border-y border-line py-5.5 text-xs leading-body text-muted">
       <p class="max-w-155">
         <span class="mr-2 text-text">More coming</span>
         I'd rather publish a few useful notes than keep a calendar full of posts.

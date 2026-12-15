@@ -121,7 +121,7 @@ const tocItems = buildTocItems(headings)
           </p>
 
           <h1
-            class="text-balance font-serif text-5xl font-normal leading-[0.96] tracking-tighter sm:text-6xl lg:text-7xl xl:text-[82px]"
+            class="text-balance font-serif text-5xl font-normal leading-display tracking-tighter sm:text-6xl lg:text-7xl xl:text-[82px]"
             transition:name={`post-title-${post.id}`}>
             {title}
           </h1>
@@ -133,7 +133,7 @@ const tocItems = buildTocItems(headings)
           <aside class="w-47.5 shrink-0 max-lg:w-auto lg:sticky lg:top-8 lg:max-h-[calc(100vh-4rem)] lg:self-start lg:overflow-y-auto">
             {tocItems.length > 0 && (
               <nav class="text-xs leading-normal" aria-labelledby="on-this-page" data-toc>
-                <p id="on-this-page" class="mb-3 text-micro font-medium uppercase tracking-[0.12em] text-soft">
+                <p id="on-this-page" class="mb-3 text-micro font-medium uppercase tracking-label text-soft">
                   On this page
                 </p>
 
@@ -163,7 +163,7 @@ const tocItems = buildTocItems(headings)
 
             {tags.length > 0 && (
               <div class="mt-8 border-t border-line pt-4">
-                <p class="mb-2.5 text-micro font-medium uppercase tracking-[0.12em] text-soft">Tags</p>
+                <p class="mb-2.5 text-micro font-medium uppercase tracking-label text-soft">Tags</p>
 
                 <ul class="flex flex-wrap gap-x-3 gap-y-1.5 text-xs leading-normal text-soft">
                   {tags.map((tag) => (
