@@ -15,9 +15,35 @@ interface Heading {
   text: string
 }
 
-interface TocItem extends Heading {
-  number: string
-  nested: boolean
+// Number the article's h2/h3 headings for the "On this page" navigation.
+function buildTocItems(headings: Heading[]) {
+  const items = []
+
+  let section = 0
+  let subsection = 0
+
+  for (const heading of headings) {
+    if (heading.depth === 2) {
+      section++
+      subsection = 0
+
+      items.push({
+        ...heading,
+        number: String(section).padStart(2, '0'),
+        nested: false,
+      })
+    } else if (heading.depth === 3 && section > 0) {
+      subsection++
+
+      items.push({
+        ...heading,
+        number: `${String(section).padStart(2, '0')}.${subsection}`,
+        nested: true,
+      })
+    }
+  }
+
+  return items
 }
 
 export async function getStaticPaths() {
@@ -43,36 +69,7 @@ const dateString = new Intl.DateTimeFormat('en-US', {
   timeZone: 'UTC',
 }).format(date)
 
-// Number the article's h2/h3 headings for the "On this page" navigation.
-const tocItems: TocItem[] = []
-
-let sectionIndex = 0
-let subsectionIndex = 0
-
-for (const heading of headings) {
-  if (heading.depth === 2) {
-    sectionIndex += 1
-    subsectionIndex = 0
-
-    tocItems.push({
-      ...heading,
-      number: String(sectionIndex).padStart(2, '0'),
-      nested: false,
-    })
-
-    continue
-  }
-
-  if (heading.depth === 3 && sectionIndex > 0) {
-    subsectionIndex += 1
-
-    tocItems.push({
-      ...heading,
-      number: `${String(sectionIndex).padStart(2, '0')}.${subsectionIndex}`,
-      nested: true,
-    })
-  }
-}
+const tocItems = buildTocItems(headings)
 ---
 
 <Layout title={`${title} — Alif Haider`} description={description} image={image}>
@@ -140,9 +137,9 @@ for (const heading of headings) {
                   On this page
                 </p>
 
-                <ol class="border-t border-line">
+                <ol class="divide-y divide-line border-y border-line">
                   {tocItems.map((item) => (
-                    <li class="border-b border-line">
+                    <li>
                       <a
                         class:list={[
                           'toc-link group flex items-baseline gap-2 py-2.5 text-soft transition-colors hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current aria-[current=location]:text-text',
@@ -191,72 +188,63 @@ for (const heading of headings) {
 <script>
   const ACTIVATION_OFFSET = 140
 
-  type Cleanup = () => void
+  interface TocEntry {
+    link: HTMLAnchorElement
+    section: HTMLElement
+  }
 
-  let cleanup: Cleanup | undefined
-
-  const initTableOfContents = () => {
-    cleanup?.()
-
+  function initTableOfContents(): (() => void) | undefined {
     const toc = document.querySelector<HTMLElement>('[data-toc]')
 
     if (!toc) return
 
-    const links = Array.from(toc.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'))
+    const entries: TocEntry[] = []
 
-    const entries = links.flatMap((link) => {
+    for (const link of toc.querySelectorAll<HTMLAnchorElement>('[data-toc-link]')) {
       const id = link.dataset.tocLink
+      const section = id ? document.getElementById(id) : null
 
-      if (!id) return []
-
-      const section = document.getElementById(id)
-
-      return section ? [{ link, section }] : []
-    })
+      if (section) {
+        entries.push({ link, section })
+      }
+    }
 
     if (entries.length === 0) return
 
-    let activeId = ''
-    let activeLink: HTMLAnchorElement | undefined
+    let activeEntry: TocEntry | undefined
     let frame: number | undefined
     let disposed = false
 
-    const setActive = (id: string) => {
-      if (id === activeId) return
+    const setActive = (entry: TocEntry) => {
+      if (entry === activeEntry) return
 
-      activeId = id
+      activeEntry?.link.removeAttribute('aria-current')
+      entry.link.setAttribute('aria-current', 'location')
 
-      activeLink?.removeAttribute('aria-current')
-
-      activeLink = entries.find(({ section }) => section.id === id)?.link
-
-      activeLink?.setAttribute('aria-current', 'location')
+      activeEntry = entry
     }
 
     const update = () => {
       frame = undefined
 
-      const { documentElement } = document
+      const isAtBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2
 
-      const atBottom = window.innerHeight + window.scrollY >= documentElement.scrollHeight - 2
-
-      if (atBottom) {
-        setActive(entries[entries.length - 1].section.id)
-
+      if (isAtBottom) {
+        setActive(entries[entries.length - 1])
         return
       }
 
-      let currentId = entries[0].section.id
+      let currentEntry = entries[0]
 
-      for (const { section } of entries) {
-        if (section.getBoundingClientRect().top > ACTIVATION_OFFSET) {
+      for (const entry of entries) {
+        if (entry.section.getBoundingClientRect().top > ACTIVATION_OFFSET) {
           break
         }
 
-        currentId = section.id
+        currentEntry = entry
       }
 
-      setActive(currentId)
+      setActive(currentEntry)
     }
 
     const scheduleUpdate = () => {
@@ -269,22 +257,23 @@ for (const heading of headings) {
     window.addEventListener('resize', scheduleUpdate)
     window.addEventListener('hashchange', scheduleUpdate)
 
-    // Recalculate when article content changes size, such as when images load.
-    const article = toc.closest('article')
-
+    // Recalculate when article dimensions change, e.g. images finish loading.
     let resizeObserver: ResizeObserver | undefined
 
-    if (typeof ResizeObserver !== 'undefined' && article) {
+    const article = toc.closest('article')
+
+    if (article && typeof ResizeObserver !== 'undefined') {
       resizeObserver = new ResizeObserver(scheduleUpdate)
       resizeObserver.observe(article)
     }
 
-    cleanup = () => {
+    scheduleUpdate()
+
+    return () => {
       disposed = true
 
       if (frame !== undefined) {
         window.cancelAnimationFrame(frame)
-        frame = undefined
       }
 
       window.removeEventListener('scroll', scheduleUpdate)
@@ -292,14 +281,21 @@ for (const heading of headings) {
       window.removeEventListener('hashchange', scheduleUpdate)
 
       resizeObserver?.disconnect()
-
-      cleanup = undefined
     }
-
-    scheduleUpdate()
   }
 
-  document.addEventListener('astro:before-swap', () => cleanup?.())
+  let cleanup: (() => void) | undefined
 
-  document.addEventListener('astro:page-load', initTableOfContents)
+  const handlePageLoad = () => {
+    cleanup?.()
+    cleanup = initTableOfContents()
+  }
+
+  const handleBeforeSwap = () => {
+    cleanup?.()
+    cleanup = undefined
+  }
+
+  document.addEventListener('astro:page-load', handlePageLoad)
+  document.addEventListener('astro:before-swap', handleBeforeSwap)
 </script>

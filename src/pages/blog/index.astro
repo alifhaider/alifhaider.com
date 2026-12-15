@@ -5,32 +5,27 @@ import ThemeToggle from '../../components/ThemeToggle.astro'
 import Layout from '../../layouts/Layout.astro'
 import { blogPageTransition } from '../../lib/transitions'
 
-// Data fetching and sorting
-const posts = (await getCollection('blog')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
-
-// Utilities
-const formatDate = (date: Date) =>
-  date.toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  })
-
-// Constants
 const SITE_TITLE = 'Alif Haider'
 const BLOG_DESCRIPTION =
   'Writing and notes by Alif Haider about web development, React, TypeScript and building full-stack products.'
-const SECTION_LABELS = {
-  header: 'Blog posts',
-  footer: 'More coming',
-} as const
 
-// Helper for padding numbers
-const padNumber = (num: number) => String(num).padStart(2, '0')
+const posts = (await getCollection('blog')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+
+const dateFormatter = new Intl.DateTimeFormat('en-US', {
+  month: 'short',
+  day: 'numeric',
+  year: 'numeric',
+  timeZone: 'UTC',
+})
+
+const formatNumber = (value: number) => String(value).padStart(2, '0')
+
+const leftNudge =
+  'transition-[translate] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:md:group-hover:translate-x-1 motion-safe:md:group-focus-visible:translate-x-1'
 ---
 
 <Layout title={`Blog — ${SITE_TITLE}`} description={BLOG_DESCRIPTION}>
-  <main id="main-content" class="mx-auto w-[min(1040px,calc(100%-48px))] max-md:w-[min(100%-28px,700px)]">
+  <main id="main-content" class="mx-auto w-full max-w-260 px-6 max-md:max-w-175 max-md:px-3.5">
     <header class="flex min-h-18 items-center justify-between gap-5 border-b border-line max-sm:min-h-15">
       <a class="font-serif text-2xl tracking-tight" href="/" transition:name="site-title">
         {SITE_TITLE}
@@ -40,48 +35,58 @@ const padNumber = (num: number) => String(num).padStart(2, '0')
     </header>
 
     <section class="grid grid-cols-1 items-end gap-6 pt-19 pb-10 md:grid-cols-3 md:gap-20 md:pb-13">
-      <div class="col-span-2">
+      <div class="md:col-span-2">
         <p class="mb-3 text-tiny uppercase tracking-widest text-soft">Notes / field journal</p>
+
         <h1 class="max-w-170 font-serif text-5xl font-normal leading-[0.96] tracking-tighter sm:text-[clamp(48px,7vw,76px)]">
           Things I learn while building software.
         </h1>
       </div>
+
       <p class="mb-1 max-w-80 text-small leading-[1.75] text-muted">
         A small collection of practical notes on React, TypeScript, routing, databases, product work, and the odd
         problem that takes longer than it should.
       </p>
     </section>
 
-    <section
-      class="border-t border-line-strong"
-      aria-label={SECTION_LABELS.header}
-      transition:animate={blogPageTransition}>
+    <section class="border-t border-line-strong" aria-label="Blog posts" transition:animate={blogPageTransition}>
       <div class="flex justify-between py-3 text-micro uppercase tracking-widest text-soft">
         <span>Writing</span>
-        <span>01—{padNumber(posts.length)}</span>
+        <span>01—{formatNumber(posts.length)}</span>
       </div>
 
       {posts.map((post, index) => (
-        <a class="group block border-t border-line py-7" href={`/blog/${post.id}/`} data-astro-prefetch>
-          <div class="transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-3 motion-reduce:transition-none max-md:group-hover:translate-x-0">
-            <div class="flex justify-between gap-4 text-micro text-soft">
-              <span>{padNumber(index + 1)}</span>
-              <span>{formatDate(post.data.date)}</span>
-            </div>
+        <a
+          class="group relative block border-t border-line py-7 transition-colors duration-300 hover:bg-surface/30 focus-visible:bg-surface/30 motion-reduce:transition-none"
+          href={`/blog/${post.id}/`}
+          data-astro-prefetch>
+          <span
+            aria-hidden="true"
+            class="pointer-events-none absolute -top-px left-0 h-px w-full origin-left scale-x-0 bg-text transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100 group-focus-visible:scale-x-100 motion-reduce:transition-none"></span>
 
-            <div class="pt-4 pb-5">
-              <h2
-                class="mb-2 max-w-170 font-serif text-3xl font-normal leading-[1.04] tracking-tighter sm:text-[clamp(30px,4vw,42px)]"
-                transition:name={`post-title-${post.id}`}>
-                {post.data.title}
-              </h2>
-              <p class="max-w-155 text-small leading-[1.7] text-muted">{post.data.description}</p>
-            </div>
+          <div class="flex justify-between gap-4 text-micro text-soft transition-colors duration-300 group-focus-visible:text-text group-hover:text-text motion-reduce:transition-none">
+            <span class={leftNudge}>{formatNumber(index + 1)}</span>
+            <time datetime={post.data.date.toISOString()}>{dateFormatter.format(post.data.date)}</time>
+          </div>
 
-            <div class="grid gap-2 text-micro text-muted sm:flex sm:justify-between sm:gap-4">
-              <span>{post.data.stack}</span>
-              <span class="text-text">Read note ↗</span>
-            </div>
+          <div class="pt-4 pb-5">
+            <h2
+              class={`${leftNudge} mb-2 max-w-170 font-serif text-3xl font-normal leading-[1.04] tracking-tighter sm:text-[clamp(30px,4vw,42px)]`}
+              transition:name={`post-title-${post.id}`}>
+              {post.data.title}
+            </h2>
+
+            <p class={`${leftNudge} max-w-155 text-small leading-[1.7] text-muted`}>{post.data.description}</p>
+          </div>
+
+          <div class="grid gap-2 text-micro text-muted transition-colors duration-300 group-focus-visible:text-text group-hover:text-text motion-reduce:transition-none sm:flex sm:justify-between sm:gap-4">
+            <span class={leftNudge}>{post.data.stack}</span>
+            <span>
+              Read note
+              <span class="inline-block ml-2" aria-hidden="true">
+                ↗
+              </span>
+            </span>
           </div>
         </a>
       ))}
@@ -89,7 +94,7 @@ const padNumber = (num: number) => String(num).padStart(2, '0')
 
     <section class="mt-8 border-y border-line py-5.5 text-xs leading-[1.7] text-muted">
       <p class="max-w-155">
-        <span class="mr-2 text-text">{SECTION_LABELS.footer}</span>
+        <span class="mr-2 text-text">More coming</span>
         I'd rather publish a few useful notes than keep a calendar full of posts.
       </p>
     </section>
