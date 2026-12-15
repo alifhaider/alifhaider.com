@@ -39,14 +39,14 @@ const padNumber = (num: number) => String(num).padStart(2, '0')
       <ThemeToggle />
     </header>
 
-    <section class="grid grid-cols-1 gap-6 md:grid-cols-3 items-end md:gap-20 pt-19 pb-10 md:pb-13">
+    <section class="grid grid-cols-1 items-end gap-6 pt-19 pb-10 md:grid-cols-3 md:gap-20 md:pb-13">
       <div class="col-span-2">
         <p class="mb-3 text-tiny uppercase tracking-widest text-soft">Notes / field journal</p>
-        <h1 class="max-w-170 font-serif sm:text-[clamp(48px,7vw,76px)] font-normal leading-[0.96] tracking-tighter text-5xl">
+        <h1 class="max-w-170 font-serif text-5xl font-normal leading-[0.96] tracking-tighter sm:text-[clamp(48px,7vw,76px)]">
           Things I learn while building software.
         </h1>
       </div>
-      <p class="mb-1 col-span-1 max-w-80 text-[13px] leading-[1.75] text-muted">
+      <p class="mb-1 max-w-80 text-small leading-[1.75] text-muted">
         A small collection of practical notes on React, TypeScript, routing, databases, product work, and the odd
         problem that takes longer than it should.
       </p>
@@ -56,33 +56,32 @@ const padNumber = (num: number) => String(num).padStart(2, '0')
       class="border-t border-line-strong"
       aria-label={SECTION_LABELS.header}
       transition:animate={blogPageTransition}>
-      <div class="flex justify-between py-3 text-[10px] uppercase tracking-widest text-soft">
+      <div class="flex justify-between py-3 text-micro uppercase tracking-widest text-soft">
         <span>Writing</span>
         <span>01—{padNumber(posts.length)}</span>
       </div>
 
       {posts.map((post, index) => (
-        <a
-          class="block border-t border-line py-7 transition-[padding-left] duration-200 motion-reduce:transition-none hover:pl-3 max-md:hover:pl-0"
-          href={`/blog/${post.id}/`}
-          data-astro-prefetch>
-          <div class="flex justify-between gap-4 text-[10px] text-soft">
-            <span>{padNumber(index + 1)}</span>
-            <span>{formatDate(post.data.date)}</span>
-          </div>
+        <a class="group block border-t border-line py-7" href={`/blog/${post.id}/`} data-astro-prefetch>
+          <div class="transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-3 motion-reduce:transition-none max-md:group-hover:translate-x-0">
+            <div class="flex justify-between gap-4 text-micro text-soft">
+              <span>{padNumber(index + 1)}</span>
+              <span>{formatDate(post.data.date)}</span>
+            </div>
 
-          <div class="pt-4 pb-5">
-            <h2
-              class="mb-2 max-w-170 font-serif sm:text-[clamp(30px,4vw,42px)] font-normal leading-[1.04] tracking-tighter text-3xl"
-              transition:name={`post-title-${post.id}`}>
-              {post.data.title}
-            </h2>
-            <p class="max-w-155 text-[13px] leading-[1.7] text-muted">{post.data.description}</p>
-          </div>
+            <div class="pt-4 pb-5">
+              <h2
+                class="mb-2 max-w-170 font-serif text-3xl font-normal leading-[1.04] tracking-tighter sm:text-[clamp(30px,4vw,42px)]"
+                transition:name={`post-title-${post.id}`}>
+                {post.data.title}
+              </h2>
+              <p class="max-w-155 text-small leading-[1.7] text-muted">{post.data.description}</p>
+            </div>
 
-          <div class="sm:flex justify-between sm:gap-4 text-[10px] text-muted grid gap-2">
-            <span>{post.data.stack}</span>
-            <span class="text-text">Read note ↗</span>
+            <div class="grid gap-2 text-micro text-muted sm:flex sm:justify-between sm:gap-4">
+              <span>{post.data.stack}</span>
+              <span class="text-text">Read note ↗</span>
+            </div>
           </div>
         </a>
       ))}

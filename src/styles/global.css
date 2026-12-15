@@ -33,7 +33,9 @@ html[data-theme='dark'] {
 }
 
 @theme {
+  --text-micro: 10px;
   --text-tiny: 11px;
+  --text-small: 13px;
 }
 
 @theme inline {
@@ -171,7 +173,7 @@ html[data-theme-switching]::view-transition-new(root) {
     @apply font-serif text-[22px] font-normal tracking-[-0.02em];
   }
   .article-diagram small {
-    @apply text-[10px] leading-[1.4] text-muted;
+    @apply text-micro leading-[1.4] text-muted;
   }
   @media (width < 48rem) {
     .article-diagram {
@@ -212,7 +214,7 @@ html[data-theme-switching]::view-transition-new(root) {
   [data-project-row]::before,
   [data-project-row] *::before,
   [data-project-row] *::after {
-    transition: none !important;
-    animation: none !important;
+    transition: none;
+    animation: none;
   }
 }

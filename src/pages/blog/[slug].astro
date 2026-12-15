@@ -103,12 +103,12 @@ for (const heading of headings) {
                   href={projectHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1 text-[10px] uppercase tracking-wider text-muted transition-colors hover:border-line-strong hover:text-text">
+                  class="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1 text-micro uppercase tracking-wider text-muted transition-colors hover:border-line-strong hover:text-text">
                   <span>{project}</span>
                   <span aria-hidden="true">↗</span>
                 </a>
               ) : (
-                <span class="inline-flex rounded-full border border-line bg-surface px-3 py-1 text-[10px] uppercase tracking-wider text-muted">
+                <span class="inline-flex rounded-full border border-line bg-surface px-3 py-1 text-micro uppercase tracking-wider text-muted">
                   {project}
                 </span>
               )}
@@ -132,11 +132,11 @@ for (const heading of headings) {
           <p class="mt-6 max-w-3xl text-pretty text-base leading-relaxed text-muted sm:text-sm">{description}</p>
         </header>
 
-        <div class="mx-auto mt-16 grid max-w-5xl grid-cols-[190px_minmax(0,1fr)] gap-14 max-lg:grid-cols-1 max-lg:gap-8">
-          <aside class="lg:sticky lg:top-8 lg:max-h-[calc(100vh-4rem)] lg:self-start lg:overflow-y-auto">
+        <div class="mx-auto mt-16 flex max-w-5xl gap-14 max-lg:flex-col max-lg:gap-8">
+          <aside class="w-47.5 shrink-0 max-lg:w-auto lg:sticky lg:top-8 lg:max-h-[calc(100vh-4rem)] lg:self-start lg:overflow-y-auto">
             {tocItems.length > 0 && (
               <nav class="text-xs leading-normal" aria-labelledby="on-this-page" data-toc>
-                <p id="on-this-page" class="mb-3 text-[10px] font-medium uppercase tracking-[0.12em] text-soft">
+                <p id="on-this-page" class="mb-3 text-micro font-medium uppercase tracking-[0.12em] text-soft">
                   On this page
                 </p>
 
@@ -145,18 +145,18 @@ for (const heading of headings) {
                     <li class="border-b border-line">
                       <a
                         class:list={[
-                          'toc-link group grid grid-cols-[2.25rem_minmax(0,1fr)] items-baseline gap-2 py-2.5 text-soft transition-colors hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current aria-[current=location]:text-text',
+                          'toc-link group flex items-baseline gap-2 py-2.5 text-soft transition-colors hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current aria-[current=location]:text-text',
                           item.nested && 'pl-4',
                         ]}
                         href={`#${item.slug}`}
                         data-toc-link={item.slug}>
                         <span
                           aria-hidden="true"
-                          class="toc-number text-[10px] tabular-nums text-soft transition-colors group-hover:text-text group-aria-[current=location]:text-text">
+                          class="toc-number w-9 shrink-0 text-micro tabular-nums text-soft transition-colors group-hover:text-text group-aria-[current=location]:text-text">
                           {item.number}
                         </span>
 
-                        <span>{item.text}</span>
+                        <span class="min-w-0">{item.text}</span>
                       </a>
                     </li>
                   ))}
@@ -166,7 +166,7 @@ for (const heading of headings) {
 
             {tags.length > 0 && (
               <div class="mt-8 border-t border-line pt-4">
-                <p class="mb-2.5 text-[10px] font-medium uppercase tracking-[0.12em] text-soft">Tags</p>
+                <p class="mb-2.5 text-micro font-medium uppercase tracking-[0.12em] text-soft">Tags</p>
 
                 <ul class="flex flex-wrap gap-x-3 gap-y-1.5 text-xs leading-normal text-soft">
                   {tags.map((tag) => (
@@ -177,7 +177,7 @@ for (const heading of headings) {
             )}
           </aside>
 
-          <div class="article-body mx-auto min-w-0 w-full max-w-3xl lg:mx-0">
+          <div class="article-body mx-auto w-full min-w-0 max-w-3xl flex-1 lg:mx-0">
             <Content />
           </div>
         </div>

@@ -3,19 +3,6 @@ import Footer from '../components/Footer.astro'
 import ThemeToggle from '../components/ThemeToggle.astro'
 import Layout from '../layouts/Layout.astro'
 
-type Project = {
-  title: string
-  description: string
-  image: string
-  href: string | null
-  period: {
-    start: string
-    end?: string
-  }
-  category: string
-  stack: string[]
-}
-
 const SOCIAL_LINKS = [
   {
     label: 'Upwork',
@@ -32,41 +19,41 @@ const NAV_LINKS = [
   { label: 'Blog', href: '/blog/' },
 ]
 
-const projects: Project[] = [
+const projects = [
   {
     title: 'WebSec',
     description: 'Subscription billing and account management for customer-facing services.',
     image: '/images/projects/websec.webp',
     href: 'https://customers.websec.net/',
-    period: { start: '2026' },
+    year: '2026',
     category: 'SaaS',
     stack: ['React', 'Prisma', 'SQLite'],
   },
   {
-    title: 'Generative Studio',
-    description: 'An AI workspace for generating images and videos across multiple models.',
-    image: '/images/projects/generative-studio.webp',
-    href: null,
-    period: { start: '2026' },
-    category: 'Creative tools',
-    stack: ['Next.js', 'Prisma', 'PostgreSQL'],
-  },
-  {
-    title: 'Nulandia Admin',
+    title: 'Nulandia Admin Dashboard',
     description: 'Tools for managing a game world, its content, and the people behind it.',
     image: '/images/projects/nulandia.webp',
     href: 'https://admin.nulandia.com/',
-    period: { start: '2025' },
-    category: 'Gaming',
+    year: '2025',
+    category: 'Web app',
     stack: ['React', 'TypeScript'],
+  },
+  {
+    title: 'Nulandia Game UI',
+    description: 'In-game store interface for browsing and buying items in Nulandia.',
+    image: '/images/projects/nulandia.webp',
+    href: 'https://store.steampowered.com/app/2703670/Nulandia/',
+    year: '2025',
+    category: 'Gaming',
+    stack: ['GDScript'],
   },
   {
     title: 'HydePenthouse',
     description: 'A booking platform for premium accommodation across multiple domains.',
     image: '/images/projects/hydepenthouse.webp',
     href: 'https://hydepenthouses.abodems.com/',
-    period: { start: '2024' },
-    category: 'Hospitality',
+    year: '2024',
+    category: 'Web app',
     stack: ['Remix', 'Prisma'],
   },
   {
@@ -74,30 +61,20 @@ const projects: Project[] = [
     description: 'An MMORPG with real-time features and supporting backend systems.',
     image: '/images/projects/definya.webp',
     href: 'https://play.definya.com/',
-    period: { start: '2024' },
+    year: '2024',
     category: 'MMORPG',
     stack: ['React', 'MongoDB', 'Redis', 'WebSockets'],
   },
 ]
-
-const rows = projects.map((project) => {
-  const projectURL = project.href && project.href !== '#' ? new URL(project.href, Astro.url) : null
-  const href = projectURL && ['http:', 'https:'].includes(projectURL.protocol) ? projectURL.href : undefined
-
-  return {
-    project,
-    Tag: href ? ('a' as const) : ('div' as const),
-    href,
-    isExternal: Boolean(href && projectURL && projectURL.origin !== Astro.url.origin),
-    period: project.period.end ? `${project.period.start} — ${project.period.end}` : project.period.start,
-    stackLabel: project.stack.join(' · '),
-  }
-})
 ---
 
 <Layout>
-  <div class="mx-auto grid max-w-295 grid-cols-[230px_minmax(0,1fr)] gap-18 px-7 max-lg:block max-lg:max-w-175 max-lg:px-4 max-sm:px-3">
-    <header class="sticky top-0 flex h-screen flex-col py-8 pb-7 max-lg:static max-lg:grid max-lg:h-auto max-lg:grid-cols-[1fr_auto] max-lg:gap-5 max-lg:border-b max-lg:border-line max-lg:py-6 max-lg:pb-4 max-sm:grid-cols-1">
+  <div class="mx-auto flex max-w-295 gap-18 px-7 max-lg:block max-lg:max-w-175 max-lg:px-4 max-sm:px-3">
+    <header
+      class="sticky top-0 flex h-screen w-58 shrink-0 flex-col py-8 pb-7
+        max-lg:static max-lg:grid max-lg:h-auto max-lg:w-auto
+        max-lg:grid-cols-[1fr_auto] max-lg:gap-5 max-lg:border-b
+        max-lg:border-line max-lg:py-6 max-lg:pb-4 max-sm:grid-cols-1">
       <div>
         <a class="link inline-block font-serif text-3xl tracking-tight" href="/" transition:name="site-title">
           Alif Haider
@@ -153,7 +130,7 @@ const rows = projects.map((project) => {
         </div>
       </div>
     </header>
-    <main id="main-content" class="min-w-0">
+    <main id="main-content" class="min-w-0 flex-1">
       <section id="top" class="border-b border-line py-20 max-lg:py-14">
         <p class="mb-5 text-xs tracking-[0.02em] text-soft">Hi, I'm Alif.</p>
 
@@ -161,21 +138,21 @@ const rows = projects.map((project) => {
           I build web applications
         </h1>
 
-        <div class="mt-8 grid grid-cols-[minmax(0,1fr)_240px] items-start gap-13 max-lg:grid-cols-1 max-lg:gap-7">
-          <p class="max-w-155 text-sm leading-7 text-muted">
+        <div class="mt-8 flex items-start gap-13 max-lg:flex-col max-lg:gap-7">
+          <p class="max-w-155 flex-1 text-sm leading-7 text-muted">
             Most of my work is building interfaces with React, and the parts behind them — APIs, databases, realtime
             features, background jobs, and getting everything running in production.
           </p>
 
-          <div class="border-l text-xs leading-normal text-muted border-line-strong pl-4.5 space-y-4 max-lg:max-w-105">
+          <div class="w-60 shrink-0 space-y-4 border-l border-line-strong pl-4.5 text-xs leading-normal text-muted max-lg:w-full max-lg:max-w-105">
             <p>
-              <span class="mb-1 block text-[10px] uppercase tracking-widest text-text">Lately</span>
+              <span class="mb-1 block text-micro uppercase tracking-widest text-text">Lately</span>
               Building full-stack applications with JavaScript and TypeScript — React, Next.js, React Router, Remix,
               Node.js, Prisma, Drizzle and more.
             </p>
 
             <p>
-              <span class="mb-1 block text-[10px] uppercase tracking-widest text-text">Usually</span>
+              <span class="mb-1 block text-micro uppercase tracking-widest text-text">Usually</span>
               Working remotely with small teams and clients.
             </p>
           </div>
@@ -185,116 +162,75 @@ const rows = projects.map((project) => {
       <section id="work" aria-labelledby="work-heading" class="pt-14">
         <div class="mb-3 flex items-center justify-between">
           <h2 id="work-heading" class="text-sm font-semibold tracking-[0.01em]">
-            Things I've built
+            Selected work
           </h2>
 
-          <span class="text-[10px] uppercase tracking-[0.12em] text-soft">
+          <span class="text-micro uppercase tracking-[0.12em] text-soft">
             {String(projects.length).padStart(2, '0')} projects
           </span>
         </div>
 
         <ul class="m-0 list-none border-t border-line p-0">
-          {rows.map(({ project, Tag, href, isExternal, period, stackLabel }) => (
+          {projects.map(({ title, description, image, href, year, category, stack }) => (
             <li>
-              <Tag
-                class:list={[
-                  'project-row group relative grid items-center',
-                  'grid-cols-[76px_minmax(0,1fr)_24px]',
-                  'gap-3 py-2 border-b border-line',
-                  'sm:grid-cols-[104px_minmax(0,1fr)_26px]',
-                  'sm:gap-4 sm:py-2.5',
-                  'lg:grid-cols-[116px_minmax(0,1fr)_28px]',
-                  'lg:gap-5',
-                  'transition-colors duration-200',
-                  href && 'cursor-pointer hover:bg-surface/30 focus-visible:bg-surface/30',
-                  'focus-visible:outline-none',
-                  'before:absolute before:inset-y-2 before:left-0 before:w-px',
-                  'before:origin-center before:scale-y-0 before:bg-text/60',
-                  'before:transition-transform before:duration-300',
-                  href && 'hover:before:scale-y-100 focus-visible:before:scale-y-100',
-                  'motion-reduce:transition-none',
-                ]}
+              <a
+                class="project-row group flex cursor-pointer items-center gap-3 border-b border-line py-2 transition-colors duration-200 hover:bg-surface/30 focus-visible:bg-surface/30 focus-visible:outline-none sm:gap-4 sm:py-2.5 lg:gap-5 motion-reduce:transition-none"
                 data-project-row
                 href={href}
-                target={isExternal ? '_blank' : undefined}
-                rel={isExternal ? 'noopener noreferrer' : undefined}>
-                <!-- Screenshot -->
-                <div class="project-thumbnail relative aspect-16/10 overflow-hidden border border-line bg-surface">
+                target="_blank"
+                rel="noopener noreferrer">
+                <div class="project-thumbnail relative aspect-16/10 w-19 shrink-0 overflow-hidden border border-line bg-surface sm:w-26 lg:w-29">
                   <img
-                    src={project.image}
+                    src={image}
                     alt=""
                     width="1200"
                     height="750"
                     loading="lazy"
                     decoding="async"
-                    class:list={[
-                      'size-full object-cover',
-                      'transition-transform duration-450 ease-[cubic-bezier(0.22,1,0.36,1)]',
-                      href && 'group-hover:scale-[1.035] group-focus-visible:scale-[1.035]',
-                      'motion-reduce:transition-none',
-                    ]}
+                    class="size-full object-cover transition-transform duration-450 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.035] group-focus-visible:scale-[1.035] motion-reduce:transition-none"
                   />
                 </div>
 
-                <!-- Project information -->
-                <div class="min-w-0">
+                <div class="min-w-0 flex-1">
                   <div class="flex min-w-0 items-baseline justify-between gap-3">
-                    <h3 class="truncate text-sm font-medium tracking-[-0.015em]">
-                      <span
-                        class:list={[
-                          'inline-block max-w-full truncate',
-                          'transition-[transform,color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
-                          href && 'group-hover:translate-x-0.5 group-focus-visible:translate-x-0.5',
-                          'motion-reduce:transition-none',
-                        ]}>
-                        {project.title}
-                      </span>
+                    <h3 class="min-w-0 truncate text-sm font-medium tracking-[-0.015em] transition-[transform,color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-focus-visible:translate-x-0.5 motion-reduce:transition-none">
+                      {title}
                     </h3>
 
-                    <span class="shrink-0 text-[10px] tabular-nums text-soft">{period}</span>
+                    <span class="shrink-0 text-micro tabular-nums text-soft">{year}</span>
                   </div>
 
-                  <p class="mt-1 truncate text-tiny leading-normal text-muted sm:text-xs">{project.description}</p>
+                  <p class="mt-1 truncate text-tiny leading-normal text-muted sm:text-xs">{description}</p>
 
-                  <div class="mt-1 flex min-w-0 items-center gap-2 text-[10px] leading-normal text-soft">
-                    <span class="truncate">{stackLabel}</span>
+                  <div class="mt-1 flex min-w-0 items-center gap-2 text-micro leading-normal text-soft">
+                    <span class="truncate">{stack.join(' · ')}</span>
 
                     <span class="hidden shrink-0 sm:inline" aria-hidden="true">
                       ·
                     </span>
 
-                    <span class="hidden shrink-0 uppercase tracking-[0.08em] sm:inline">{project.category}</span>
+                    <span class="hidden shrink-0 uppercase tracking-[0.08em] sm:inline">{category}</span>
                   </div>
                 </div>
 
-                <!-- Minimal directional indicator -->
-                {href && (
+                <span
+                  class="grid size-6 shrink-0 place-items-center rounded-full border border-transparent
+                    text-soft transition-colors duration-300
+                    group-hover:border-line-strong group-hover:bg-surface group-hover:text-text
+                    group-focus-visible:border-line-strong group-focus-visible:text-text sm:size-7"
+                  aria-hidden="true">
                   <span
-                    class="relative grid size-6 place-items-center justify-self-end
-                      rounded-full border border-transparent
-                      text-soft
-                      transition-[background-color,border-color,color]
-                      duration-300
-                      group-hover:border-line-strong
-                      group-hover:bg-surface
-                      group-hover:text-text
-                      group-focus-visible:border-line-strong
-                      group-focus-visible:text-text
-                      sm:size-7"
-                    aria-hidden="true">
-                    <span
-                      class="text-sm leading-none
-                        transition-transform duration-300
-                        ease-[cubic-bezier(0.22,1,0.36,1)]
-                        group-hover:translate-x-0.5
-                        group-hover:-translate-y-0.5
-                        group-focus-visible:translate-x-0.5
-                        group-focus-visible:-translate-y-0.5">
-                      ↗
-                    </span>
+                    class="text-sm leading-none
+                      transition-transform duration-300
+                      ease-[cubic-bezier(0.22,1,0.36,1)]
+                      group-hover:translate-x-0.5
+                      group-hover:-translate-y-0.5
+                      group-focus-visible:translate-x-0.5
+                      group-focus-visible:-translate-y-0.5">
+                    ↗
                   </span>
-                )}
-              </Tag>
+                </span>
+              </a>
             </li>
           ))}
         </ul>
@@ -382,10 +318,28 @@ const rows = projects.map((project) => {
 </Layout>
 
 <style>
-  /*
-    Diagonal light sweep across the thumbnail. The ::after sits above the image
-    and is clipped by the thumbnail's overflow, so only the image is affected.
-  */
+  .project-row {
+    position: relative;
+  }
+
+  .project-row::before {
+    content: '';
+    position: absolute;
+    inset-block: 0.5rem;
+    left: 0;
+    width: 1px;
+    background: currentColor;
+    opacity: 0.6;
+    transform: scaleY(0);
+    transform-origin: center;
+    transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .project-row:hover::before,
+  .project-row:focus-visible::before {
+    transform: scaleY(1);
+  }
+
   .project-thumbnail::after {
     content: '';
     position: absolute;
@@ -398,12 +352,13 @@ const rows = projects.map((project) => {
     transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  a.project-row:hover .project-thumbnail::after,
-  a.project-row:focus-visible .project-thumbnail::after {
+  .project-row:hover .project-thumbnail::after,
+  .project-row:focus-visible .project-thumbnail::after {
     transform: translateX(120%);
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .project-row::before,
     .project-thumbnail::after {
       display: none;
     }
