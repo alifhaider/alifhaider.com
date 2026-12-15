@@ -4,8 +4,8 @@
   --bg: #f6f5f2;
   --surface: #eceae5;
   --text: #181817;
-  --muted: #676660;
-  --soft: #8b8982;
+  --muted: #5c5b56;
+  --soft: #6a6861;
   --line: #d5d2ca;
   --line-strong: #bcb8af;
   color-scheme: light;
@@ -16,7 +16,7 @@ html[data-theme='dark'] {
   --surface: #222220;
   --text: #f1f0ec;
   --muted: #b5b2ab;
-  --soft: #85827b;
+  --soft: #8f8c84;
   --line: #383733;
   --line-strong: #5a5750;
   color-scheme: dark;

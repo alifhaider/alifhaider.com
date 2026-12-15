@@ -5,15 +5,15 @@
   type="button"
   class="group flex w-24 flex-col gap-1.5 border-0 bg-transparent p-0 text-micro font-medium uppercase leading-none tracking-label text-soft transition-colors hover:text-text"
   data-theme-toggle
-  aria-label="Dark mode"
+  aria-label="Toggle dark mode (day / night)"
   aria-pressed="false">
   <div class="flex w-full items-center justify-between">
-    <span class="transition-opacity duration-300" data-label="day">
+    <span class="transition-colors duration-300" data-label="day">
       {' '}
       Day{' '}
     </span>
 
-    <span class="transition-opacity duration-300" data-label="night">
+    <span class="transition-colors duration-300" data-label="night">
       Night
     </span>
   </div>
@@ -57,11 +57,11 @@
     const isDark = currentTheme() === 'dark'
 
     document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((toggle) => {
-      toggle.querySelector<HTMLElement>('[data-label="day"]')?.classList.toggle('opacity-100', !isDark)
-      toggle.querySelector<HTMLElement>('[data-label="day"]')?.classList.toggle('opacity-40', isDark)
+      toggle.querySelector<HTMLElement>('[data-label="day"]')?.classList.toggle('text-text', !isDark)
+      toggle.querySelector<HTMLElement>('[data-label="day"]')?.classList.toggle('text-soft', isDark)
 
-      toggle.querySelector<HTMLElement>('[data-label="night"]')?.classList.toggle('opacity-100', isDark)
-      toggle.querySelector<HTMLElement>('[data-label="night"]')?.classList.toggle('opacity-40', !isDark)
+      toggle.querySelector<HTMLElement>('[data-label="night"]')?.classList.toggle('text-text', isDark)
+      toggle.querySelector<HTMLElement>('[data-label="night"]')?.classList.toggle('text-soft', !isDark)
 
       // Both the active line and the indicator share the same position.
       toggle.querySelector<HTMLElement>('[data-active-line]')?.style.setProperty('left', isDark ? '50%' : '0%')
