@@ -36,10 +36,9 @@ html[data-theme='dark'] {
   --leading-body: 1.7;
 
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
-}
 
-@utility transition-left {
-  transition-property: left;
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-serif: 'Newsreader Variable', Georgia, serif;
 }
 
 @theme inline {
@@ -50,9 +49,6 @@ html[data-theme='dark'] {
   --color-soft: var(--soft);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
-
-  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-serif: 'Newsreader Variable', Georgia, serif;
 }
 
 @keyframes blog-page-in {
@@ -103,8 +99,8 @@ html[data-theme-switching]::view-transition-new(root) {
 }
 
 /*
-  Global reduced-motion fallback. This stays unlayered (and uses !important)
-  so Tailwind's utility transition durations cannot override it.
+  Global reduced-motion fallback.
+  Kept unlayered to override Tailwind's layered animation and transition utilities.
 */
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -114,14 +110,17 @@ html[data-theme-switching]::view-transition-new(root) {
   ::before,
   ::after {
     animation-duration: 0.01ms;
+    animation-delay: 0ms;
     animation-iteration-count: 1;
     transition-duration: 0.01ms;
+    transition-delay: 0ms;
     scroll-behavior: auto;
   }
   ::view-transition-group(*),
   ::view-transition-old(*),
   ::view-transition-new(*) {
     animation-duration: 0.01ms;
+    animation-delay: 0ms;
   }
 }
 
@@ -152,7 +151,7 @@ html[data-theme-switching]::view-transition-new(root) {
     @apply mb-4 mt-13.5 font-serif text-[34px] font-normal leading-[1.05] tracking-display;
   }
   .article-body pre {
-    @apply my-8 overflow-x-auto border border-line bg-surface p-[18px_20px] text-text;
+    @apply my-8 overflow-x-auto border border-line bg-surface px-5 py-4.5 text-text;
     font:
       12px / 1.7 ui-monospace,
       SFMono-Regular,
@@ -169,12 +168,12 @@ html[data-theme-switching]::view-transition-new(root) {
   }
 
   .article-diagram {
-    @apply my-[36px_46px] grid grid-cols-4;
+    @apply mt-9 mb-11.5 grid grid-cols-4;
     border-top: 1px solid var(--line-strong);
     border-bottom: 1px solid var(--line);
   }
   .article-diagram > div {
-    @apply flex min-h-32 flex-col justify-between border-r border-line p-[17px_14px];
+    @apply flex min-h-32 flex-col justify-between border-r border-line px-3.5 py-4.25;
   }
   .article-diagram > div:last-child {
     @apply border-r-0;
@@ -200,14 +199,4 @@ html[data-theme-switching]::view-transition-new(root) {
       border-top: 1px solid var(--line);
     }
   }
-}
-
-.toc-link[aria-current='location'] {
-  color: var(--text);
-  font-weight: 500;
-  background: var(--surface);
-}
-
-.toc-link[aria-current='location'] .toc-number {
-  color: var(--text);
 }
