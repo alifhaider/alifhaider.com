@@ -125,7 +125,6 @@ html[data-theme-switching]::view-transition-new(root) {
 }
 
 @layer components {
-  /* Shared text-link, row and section-heading affordances. */
   .link {
     @apply underline-offset-4 hover:underline focus-visible:underline focus-visible:outline-none;
   }
